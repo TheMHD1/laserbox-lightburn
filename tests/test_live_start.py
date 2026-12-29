@@ -471,11 +471,30 @@ class RaceTest(Base):
             self.ready()
             self.gate.request("K7Q4", "me")
             time.sleep(.03 + number * .0006)
-            sent = self.gate.cancel()
+            # A busy runner can resume this thread after confirmation has
+            # ended. cancel() reports only a request still in flight.
+            with self.gate.lock:
+                finished = self.gate.last
+                sent = self.gate.cancel()
             self.machine.stop()                # what Driver does next
             self.until(lambda: self.gate.run is None, "end")
-            self.assertEqual(self.starts, int(sent))
-            self.assertNotEqual(self.fake.state, "P_WORKING", number)
+            if finished is None:
+                self.assertEqual(self.starts, int(sent), number)
+            else:
+                self.assertFalse(sent)
+                self.assertEqual(finished[0], "running")
+                self.assertEqual(self.starts, 1)
+            self.assertEqual(self.fake.log[-1], "stop", number)
+            self.assertEqual(self.fake.state, "P_FINISH", number)
+
+    def test_stop_after_start_confirmation_is_complete(self):
+        self.ready()
+        self.gate.request("K7Q4", "me")
+        self.assertEqual(self.result()[0], "running")
+        self.assertFalse(self.gate.cancel())   # no longer in flight
+        self.machine.stop()
+        self.assertEqual(self.fake.log, ["start", "stop"])
+        self.assertEqual(self.fake.state, "P_FINISH")
 
     def test_stop_overtaken_by_the_start_is_repeated(self):
         self.ready()

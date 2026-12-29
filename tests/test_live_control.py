@@ -42,6 +42,14 @@ class ControlTest(unittest.TestCase):
         self.monitor = Monitor()
         self.driver = live.Driver(machine, poll=.03, monitor=self.monitor)
         self.driver.gate.countdown = .2
+        # A job can be idle before the history and final photo reach disk.
+        # Track the real worker threads so teardown can join them before
+        # TemporaryDirectory removes their files. Keep the fake server up.
+        self.workers = []
+        threads = patch.object(live, "threading", wraps=threading)
+        threads.start().Thread.side_effect = self.track_thread
+        self.addCleanup(threads.stop)
+        self.addCleanup(self.finish_workers)
         self.photos = [JPEG]
         self.driver.history = self.history = History(self.folder, lambda: self.photos[0])
         self.controller = Controller(self.driver, self.history)
@@ -49,6 +57,19 @@ class ControlTest(unittest.TestCase):
         threading.Thread(target=self.api.serve_forever, args=(.01,), daemon=True).start()
         self.addCleanup(self.api.server_close)
         self.addCleanup(self.api.shutdown)
+
+    def track_thread(self, *args, **kwargs):
+        worker = threading.Thread(*args, **kwargs)
+        self.workers.append(worker)
+        return worker
+
+    def finish_workers(self):
+        if self.driver.busy:
+            self.driver.stop()
+        # A running job may append a photo worker while it finishes.
+        for worker in self.workers:
+            worker.join(timeout=6)
+            self.assertFalse(worker.is_alive(), worker.name)
 
     def ask(self, method, path, body=None):
         link = http.client.HTTPConnection("127.0.0.1", self.api.server_port, timeout=5)
@@ -163,8 +184,10 @@ class ControlTest(unittest.TestCase):
         self.driver.motion = live_motion.Motion(self.driver.machine, busy=self.driver.head_busy)
         self.monitor.data = {**SENSORS, "sensors": dict(SENSORS["sensors"])}
         quit = threading.Event()
+        follower = threading.Thread(target=live.follow, args=(self.driver, quit, .03), daemon=True)
+        follower.start()
+        self.addCleanup(follower.join, 3)
         self.addCleanup(quit.set)
-        threading.Thread(target=live.follow, args=(self.driver, quit, .03), daemon=True).start()
 
     def test_head_moves_only_with_permission(self):
         self.with_head()
