@@ -85,6 +85,21 @@ class ReviewRoutes(unittest.TestCase):
         self.assertEqual(item["errors"], [])
         return item["revision"]
 
+    def test_session_reports_exclude_private_metadata_and_reject_unknown_operations(self):
+        self.request("observation", "begin", session=False, code=403)
+        self.request("observation", {"action": "begin"}, code=400)
+        self.request("observation", "begin")
+        self.app.observation.status({"online": True, "state": "P_IDLE", "file": "private-job",
+                                    "water": 22.5, "serial": "device-id"})
+        self.request("observation", "mark")
+        self.request("observation", "finish")
+        result = self.request("observation", "export")
+        self.assertEqual(result["audit"]["outcome"], "review")
+        self.assertEqual(result["log"]["summary"]["status_samples"], 1)
+        self.assertNotIn("private-job", json.dumps(result))
+        self.assertNotIn("device-id", json.dumps(result))
+        self.assertEqual(self.request("observation", "clear")["state"], "empty")
+
     def test_completed_reviews_release_analysis_lock_before_http_output(self):
         original = Handler.headers_for
         seen = []

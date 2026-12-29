@@ -354,6 +354,9 @@ class SessionTest(Rig):
         reply = self.until("type $START=")
         self.send(f"$START={self.driver.job_id}\n")
         reply += self.until("reports it is running")
+        # The start observer and job monitor poll independently. Keep the
+        # simulated job working until both have seen it before ending it.
+        self.phase("running")
         self.assertNotIn("ok\r\n", reply)      # LightBurn would call the job done
         self.assertEqual(self.actions(), ["upload", "start"])
         self.fake.state = "P_FINISH"

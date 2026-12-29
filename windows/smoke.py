@@ -14,7 +14,7 @@ from build import APP, ARTIFACTS, ROOT, VERSION, sha
 
 
 def run(args, env, *, timeout=60, payload=None):
-    done = subprocess.run(args, cwd=env["TEMP"], env=env, capture_output=True, input=payload,
+    done = subprocess.run(args, cwd=env["LASERBOX_SMOKE_DIR"], env=env, capture_output=True, input=payload,
                           timeout=timeout)
     if done.returncode:
         raise RuntimeError(f"{args[0]} failed ({done.returncode}): " +
@@ -47,7 +47,7 @@ def state_when(predicate, wait=75):
 
 
 def demo(program, env, examples):
-    process = subprocess.Popen([*program, "laserbox.desktop", "demo"], cwd=env["TEMP"], env=env,
+    process = subprocess.Popen([*program, "laserbox.desktop", "demo"], cwd=env["LASERBOX_SMOKE_DIR"], env=env,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         ready = json.loads(run([*program, "laserbox.desktop", "demo-ready"], env))
@@ -129,7 +129,9 @@ def main():
     assert (out / "SHA256SUMS.txt").read_text("ascii").splitlines() == expected
     with tempfile.TemporaryDirectory(prefix="Laserbox desktop ") as directory:
         tmp = Path(directory)
-        env = dict(os.environ, LASERBOX_HOME=str(tmp / "User files"), TEMP=str(tmp), TMP=str(tmp))
+        # Inno owns its cleanup helper in the system temp folder. Keep the
+        # working directory and the user's data separate from that folder.
+        env = dict(os.environ, LASERBOX_HOME=str(tmp / "User files"), LASERBOX_SMOKE_DIR=str(tmp))
         for key in ("LASERBOX_SIMULATOR", "LASERBOX_PORTS", "PYTHONPATH", "PYTHONHOME"):
             env.pop(key, None)
         with zipfile.ZipFile(out / ARTIFACTS[1]) as archive:
@@ -145,13 +147,14 @@ def main():
             note.write_text("owner data")
         finally:
             run([installed / "unins000.exe", *flags], env, timeout=90)
-        # Inno's secondary cleanup process can still hold _unins-done.tmp
-        # after unins000.exe returns successfully.
-        deadline = time.monotonic() + 45
-        while any(tmp.glob("is-*-uninstall.tmp")) and time.monotonic() < deadline:
+        # Check every installed file and the preserved user data. Windows
+        # handles the remaining lifetime of its own temporary uninstaller.
+        deadline = time.monotonic() + 30
+        while any(p.is_file() for p in installed.rglob("*")) and time.monotonic() < deadline:
             time.sleep(.25)
-        assert not list(tmp.glob("is-*-uninstall.tmp")), "Inno cleanup did not finish"
-        assert not (installed / (APP + ".exe")).exists()
+        leftovers = [p.name for p in installed.rglob("*") if p.is_file()]
+        assert not leftovers, f"Installed files remained after uninstall: {leftovers[:5]}"
+        assert (tmp / APP / (APP + ".exe")).is_file()
         assert note.read_text() == "owner data"
         print("Installer and uninstall preserve user data.")
 
