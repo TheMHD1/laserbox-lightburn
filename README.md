@@ -1,82 +1,66 @@
-# Laserbox for LightBurn
+# Full LightBurn driver for Makeblock Laserbox Education
 
-Use LightBurn with an original Makeblock Laserbox through a local bridge. The bridge presents a GRBL device to LightBurn, collects the whole program and converts it into a job for the stock Laserbox controller. The original desktop application can stay closed. **No firmware flash is required.**
+Cut, engrave and frame jobs on the original **40 W CO₂ Laserbox** using LightBurn’s native GRBL controls. Set power, speed and air assist by layer, position artwork with the built-in camera and monitor the machine from a live dashboard.
 
-**Tested on USB and network.** The bridge runs on Windows, macOS and Linux.
+**Tested on USB and network.** The original MLP / `V_low_ST407` completed a full job over **Wi-Fi** and also ran over wired Ethernet. [Hardware results](docs/TESTED.md) · [Other models](docs/OTHER_MODELS.md)
 
-## Windows downloads
+[**Download Windows x64**](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Setup-x64.exe) · [Portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Portable-x64.zip) · [macOS and Linux](docs/INSTALL.md) · [All features](docs/FEATURES.md) · [Test jobs ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Test-Jobs.zip)
 
-[**Install for Windows x64**](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Setup-x64.exe) · [Portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Portable-x64.zip) · [Test jobs](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Test-Jobs.zip) · [Checksums](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/SHA256SUMS.txt)
+Select **Laserbox LIVE** in LightBurn. The driver runs on the same computer and sends complete jobs directly to the stock controller. The original Laserbox app can stay closed. No firmware flash or manual file export is required.
 
-The Windows package includes its own runtime. No separate Python installation is required. Open **Laserbox for LightBurn**, choose **Pair Laserbox**, import **Laserbox-LIVE.lbdev** into LightBurn, then choose **Start bridge**. [Windows guide](docs/WINDOWS.md) · [macOS and Linux setup](docs/INSTALL.md) · [Feature list](docs/FEATURES.md)
+## Native LightBurn controls
 
-Version 1.0.0 alpha 2 is unsigned. Download it from [the GitHub release](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.2) and verify the checksum.
-
-> [!WARNING]
-> This software can operate a real 40 W CO₂ laser. Read [SAFETY.md](SAFETY.md) before connecting hardware. Stay at the machine. A lost connection can leave a job running. Use the machine’s emergency controls for an emergency. The stock copier mode can start an unexpected burn when the button is pressed without a queued job.
-
-![LightBurn sends a GRBL program to a local Mac bridge, which prepares a job for operator confirmation at the Laserbox.](docs/images/bridge.png)
-
-## Try it without a laser
-
-On Windows, open the launcher and select **Try simulator**. To run the simulator from source on any supported platform, download the [source ZIP](https://github.com/TheMHD1/laserbox-lightburn/archive/refs/heads/main.zip), unpack it and open a terminal in the project folder. Use Python 3.11 or newer. The simulator uses a temporary folder and separate loopback ports.
-
-On macOS or Linux, run
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/laserbox demo
-```
-
-On Windows, run
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\laserbox.exe demo
-```
-
-Open [the simulator dashboard](http://127.0.0.1:21004/) on the same computer. Choose **Toolpath → Example → Play preview**. LightBurn pairing is disabled for the demo. End it with Ctrl+C. The demo leaves the real device profile and settings alone.
-
-<details>
-<summary>See the simulator dashboard</summary>
-
-![Example toolpath in the local simulator with simulated controller readings](docs/images/simulator.png)
-
-</details>
-
-## Which machine
-
-| Hardware | Evidence |
+| In LightBurn | On the Laserbox |
 |---|---|
-| Makeblock Laserbox Education, MLP, `V_low_ST407` | Tested on USB and network with LightBurn 2.2.00 |
-| Other 40.15 family variants | [Experimental or refused by model](docs/OTHER_MODELS.md). No hardware results here |
-| MLM, V1, rotary, LaserBot and newer xTool models | Unsupported |
+| **Frame, Start, Pause and Stop** | Check the outline with the beam off, send a job, pause or cancel it. Resume with the machine button. |
+| **Cuts / Layers** | Set engraving and cutting speed, power and passes. The **Air** switch controls the built-in pump on each layer. |
+| **Camera Control** | Place artwork on a corrected view from the built-in camera. Match the image to the beam at the material height. |
+| **Move, Console and Macros** | Home, jog, measure thickness, set focus from material thickness and read machine status. Movement requires temporary permission. |
 
-This project does not include LightBurn, vendor firmware or the calibration files from our machine.
+[Controls and macros](docs/USE.md) · [Air assist and exhaust](docs/FEATURES.md#air-assist-and-exhaust) · [Camera setup](docs/CAMERA.md)
 
-## What's in the project
+## Live dashboard
 
-- LightBurn job conversion, Frame, Pause, Stop and layer air assist. The **Air** switch on each LightBurn layer controls the air pump. The normal workflow uses the confirmation button at the laser.
-- Bed camera overlay, placement checks and camera correction. Our [measurements](docs/WORKSHOP.md#why-the-camera-needed-a-second-look) include the three worst residual errors.
-- Local dashboard with camera, job history, status, temperatures, cooling, fan readings, private settings backups and exportable session reports.
-- Preview and workshop tools for tracing, offcuts, print and cut, quotes and tube maintenance.
-- A simulated Laserbox, offline tests and diagnostics with a separate report for sharing.
+Check the job outline on a bed photo, track progress and review cooling, exhaust fans and smoke purifier warnings. Reuse previous jobs, back up calibration files or open the Shop tools for tracing, offcut placement, print and cut, quotes and tube care.
+
+![Dashboard in simulator mode showing a mountain design on the bed, power and air settings, and machine readings.](docs/images/dashboard.png)
+
+*Simulator view.* [Dashboard tour](docs/FEATURES.md#dashboard) · [Physical workshop results](docs/WORKSHOP.md)
+
+## Install
+
+| Platform | Setup |
+|---|---|
+| **Windows 10 and 11 x64** | [Windows guide](docs/WINDOWS.md). Both downloads include the driver, profiles, dashboard, simulator and Python runtime. |
+| **macOS** | [Download the source ZIP](https://github.com/TheMHD1/laserbox-lightburn/archive/refs/heads/main.zip) and open `Install on Mac.command`. [Mac guide](docs/INSTALL.md#mac) |
+| **Linux** | [Install from source](docs/INSTALL.md#linux) with Python 3.11+ and a compatible LightBurn version. |
+
+[Windows alpha 2](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.2) is unsigned. [Verify checksums](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/SHA256SUMS.txt). Install LightBurn separately. USB uses the operating system’s network adapter driver.
 
 ## First job
 
-Read the [sample job guide](examples/README.md) and [daily use instructions](docs/USE.md). The first sample checks motion and the air pump at zero requested power. The second requests a powered mark at 10% and 8 mm/s with air on. An experienced operator should review the setup and validate beam-off behavior, interlocks and emergency shutdown before any powered work. Keep the computer and operator at the machine. Do not rely on the network or a software Stop for emergency shutdown.
+1. Read [Safety](SAFETY.md), close the vendor app and pair the Laserbox over **USB, Ethernet or Wi-Fi**. Use only a trusted, isolated network.
+2. In LightBurn, select **Laserbox LIVE** and **Absolute Coords**. The live bed is 490 × 290 mm with a top-left origin. Keep the profile’s local TCP address for all three connections.
+3. Open the [local dashboard](http://127.0.0.1:20004/), confirm the measured material thickness and check the machine status.
+4. Review the [test jobs](examples/README.md). The first checks motion and air at zero requested power. The separate second file requests a real mark at 10% and 8 mm/s.
+
+> [!WARNING]
+> Stay with the machine. A stored job can keep running after a disconnect. Confirm the expected waiting job before pressing the button. With no waiting job, the stock copier can start an unexpected burn. Follow the manufacturer’s emergency procedure if anything goes wrong.
+
+## Try it without a laser
+
+On Windows choose **Try simulator** in the launcher. For an installed source build run `laserbox demo`. Open the [simulator dashboard](http://127.0.0.1:21004/), then select **Toolpath → Example → Play preview**. The simulator uses temporary data and separate local ports.
+
+[Run the simulator from a source checkout](docs/INSTALL.md#simulator-from-source)
+
+## Which machine
+
+Hardware tests used the **MLP / `V_low_ST407`** with LightBurn Pro 2.2.00. [Check compatibility](docs/OTHER_MODELS.md) before pairing another model.
 
 ## Documentation
 
-- [What was tested](docs/TESTED.md) · [Workshop report](docs/WORKSHOP.md) · [Air assist](docs/USE.md#air-assist)
-- [Setup and removal](docs/INSTALL.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Camera](docs/CAMERA.md)
-- [How it works](docs/HOW_IT_WORKS.md) · [Controller and protocol notes](docs/knowledge/README.md) · [Driver interface](docs/LIVE_API.md)
-- [Development](docs/DEVELOPING.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+- [Installation and removal](docs/INSTALL.md) · [Windows](docs/WINDOWS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Driver architecture](docs/HOW_IT_WORKS.md) · [Local API](docs/LIVE_API.md) · [Controller and protocol notes](docs/knowledge/README.md)
+- [Development and tests](docs/DEVELOPING.md) · [Contributing](CONTRIBUTING.md) · [Release history](CHANGELOG.md)
 
-For the maker’s export workflow, see [xTool’s LightBurn and Laserbox guide](https://support.xtool.com/article/647).
-
-## License
-
-Independent community project under the [MIT license](LICENSE). Makeblock, xTool and LightBurn have not approved or endorsed it. Their names and marks belong to their respective owners.
+Independent community driver under the [MIT license](LICENSE). Makeblock, xTool and LightBurn have not endorsed this project. Vendor firmware, LightBurn and private calibration files are separate.

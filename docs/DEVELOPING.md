@@ -37,7 +37,7 @@ See [Windows packaging](../windows/README.md) for the desktop build and verifica
 ## Rules
 
 - Standard library only, plus Pillow for pictures.
-- **Unknown is `null`, never a guess.** If the lid or the state is not known, refuse.
+- Represent missing readings explicitly. Refuse a job when the machine state is unknown. An unknown lid reading warns during normal upload and blocks attended computer start.
 - Say "stopped" or "started" only when the machine shows it. Its "ok" means only "received".
 - One sentence for the owner in each message: what is wrong, and what to do next.
 - Tests use loopback only. Each test file should take less than 20 seconds.

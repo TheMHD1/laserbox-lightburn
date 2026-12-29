@@ -1,57 +1,58 @@
-# LightBurn on the original Makeblock Laserbox
+# Full LightBurn driver for the original Makeblock Laserbox Education
 
-We ran a 60 mm wide cut and engraved filled text from LightBurn on an original Makeblock Laserbox Education. A Mac handled the translation. The Laserbox kept its factory firmware, and the original desktop app stayed closed.
+**A complete job ran over Wi-Fi on the original 40 W CO₂ Laserbox.** USB and wired Ethernet also worked. The driver uses LightBurn’s native GRBL controls, the built-in bed camera and the original Laserbox controller. The machine keeps its stock firmware.
 
-This is an independent project report from one machine. The observations below come from our workshop log for 29 December 2026.
+[Source and driver](https://github.com/TheMHD1/laserbox-lightburn) · [Windows downloads](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.2) · [Feature guide](https://github.com/TheMHD1/laserbox-lightburn/blob/main/docs/FEATURES.md)
 
-## The machine we used
+## The workshop setup
 
-- **Laser** — Makeblock Laserbox Education, 40 W CO₂, MLP hardware identified as `V_low_ST407`
-- **Computer** — M2 Mac mini running LightBurn Pro 2.2.00
-- **Connection** — Tested on USB and network.
+| Equipment | Configuration |
+|---|---|
+| Laser | Makeblock Laserbox Education, 40 W CO₂, MLP / `V_low_ST407` |
+| Computer | M2 Mac mini running LightBurn Pro 2.2.00 |
+| Material for the cut and engraving tests | 3 mm acrylic |
+| Connections | USB, Ethernet and Wi-Fi |
 
-## How the bridge works
+The workshop log covers one machine on 29 December 2026. The operator separately confirmed the full Wi-Fi job. The Windows x64 installer and portable application include the driver, LightBurn profiles, dashboard and simulator. Windows handles the USB network adapter separately.
 
-LightBurn talks to a local GRBL device over TCP. Our Mac software collects the program, converts coordinates and layer settings, and packages a complete job in the format the stock Laserbox service accepts. That service passes the work to the machine’s motion controller. The bridge follows the job state and reports back to LightBurn.
+## From LightBurn to the laser
 
-For the cutting tests, Start in LightBurn sent the job and the operator confirmed it at the machine. Once the job is on the Laserbox, the machine can keep running even if the computer disconnects. That distinction matters for cancellation and supervision.
+Select **Laserbox LIVE** in LightBurn and set the layers as usual. LightBurn sends a GRBL program over a local TCP connection. The driver converts the coordinates, power, speed, focus and air settings into a complete Laserbox job and sends it directly to the controller. The original desktop app can stay closed.
 
-The built-in camera follows a separate path. The Mac corrects the bed image and supplies it to LightBurn as an overlay. A local dashboard also shows machine state, lid events, cooling, fan readings, faults and job history.
+The default workflow uses the machine button to confirm the waiting job. The controller retains the complete job, so a computer or network disconnect can leave it running.
 
-## What happened in the workshop
+The dashboard shows the outline on a bed photo, progress, job history, lid events, cooling and water temperature. The **Air** switch in LightBurn controls the built-in air pump by layer. Separate dashboard readings cover the exhaust fans, purifier speed and low-airflow warnings when the machine reports them.
 
-- **Dimensions.** We cut a nominal 20 mm square in 3 mm acrylic. The owner measured 20 mm. This was a single check, with no repeatability or tolerance study.
-- **LightBurn workflow.** A beam-off Frame and a 60 mm wide cut both finished, and LightBurn returned to Ready.
-- **Engraving.** Filled text ran at 150 and 200 mm/s. The first engraving took 57 seconds against an estimate of 52 seconds.
-- **Air assist.** During a three-layer test with the beam off, the pump switched on, off and on at the layer boundaries.
-- **Pause and Stop.** We saw marking stop after Pause during a cut. A subsequent Stop returned the paused machine to idle in about 2.5 seconds. We also stopped a moving, beam-off frame.
-- **Network.** With USB unplugged, we completed a frame and a separate beam-off job over the network. The initial cutting and engraving runs used local operator confirmation.
+## Workshop results
+
+| Check | Observation |
+|---|---|
+| Wi-Fi | A full job finished with the Laserbox connected over Wi-Fi. |
+| Wired Ethernet | With USB disconnected, a frame and a separate beam-off job finished. |
+| LightBurn workflow | A beam-off Frame and a 60 mm wide cut finished. LightBurn returned to Ready. |
+| Dimensions | A nominal 20 mm square measured 20 mm with a ruler. This single check gives no repeatability estimate. |
+| Engraving | Filled text ran at 150 and 200 mm/s. The first engraving took 57 seconds against an estimate of 52 seconds. |
+| Air assist | In a three-layer test with the beam off, the pump switched on, off and back on at the layer boundaries. The exhaust fans operated independently. |
+| Pause and Stop | Marking stopped after Pause during a cut. Stop returned the paused machine to idle in about 2.5 seconds. Stop also halted a moving, beam-off frame. |
 
 ## Why the camera needed a second look
 
-An upright overlay looked convincing until we compared it with 30 crosses marked across a 3 mm sheet. The original image was typically about 3.5 mm off and reached 6 mm at its worst. Error increased toward the right.
+The original overlay looked upright, but a grid of 30 crosses exposed a placement error of about 3.5 mm in typical cases and up to 6 mm toward the right side of the bed.
 
-We corrected the image on the Mac and remeasured the calibration pattern in the resulting feed. Of the 29 marks measured, **26 were within 0.28 mm** of their expected positions. The other three were 0.8–2.4 mm off.
+After the computer corrected the image, **26 of 29 measurable crosses fell within 0.28 mm** of their target positions. The remaining three missed by 0.8–2.4 mm. These are overlay errors measured on the calibration sheet. Repeatability on fresh material, especially near the edges and at different heights, still needs separate measurement.
 
-This measures how the corrected picture fits that particular pattern. It says little about a fresh piece at a different height. A useful next test would use new marks between the original crosses, check the bed edges and repeat after opening and closing the lid.
+## LightBurn protocol details
 
-## Two details that held up the software
+LightBurn 2.2.00 sent an empty line about twice a second. Returning an `ok` for each one prevented LightBurn from staying Busy. Frame also arrived without the program-end marker used for cutting jobs, so the driver recognizes the end of a framing sequence separately.
 
-LightBurn 2.2.00 sent an empty line about twice a second. When the bridge skipped the acknowledgement for those lines, LightBurn could stay Busy. Returning an `ok` for each empty line fixed that behavior on our setup.
+## Operator notes
 
-Frame also arrived without the program-end marker that the bridge expected from a regular job. The bridge needed to recognize the end of a frame separately. A successful file conversion on its own would have missed both issues.
+The stock copier mode started an unexpected burn during development when no uploaded job was waiting. Check the job name and waiting state before pressing the machine button. Stay with the laser, keep the enclosure and interlocks intact and follow the manufacturer’s emergency procedure if anything goes wrong. Neither an idle status nor a lost connection proves that the beam is off.
 
-## Limits and open questions
+## Related documentation
 
-The stock copier mode started an unexpected burn during development when no uploaded job was waiting. A software guard depends on a running, connected driver. We supervise the machine throughout a job and keep the factory interlocks intact. A connection loss or an idle status message cannot independently verify that the beam is off.
-
-The results apply to this particular machine and software version. Other Laserbox models may behave differently.
-
-If you still use an original Laserbox, how does your camera registration change with material height? Have you seen different framing behavior across LightBurn versions?
-
-## Related work and documentation
-
-- [xTool’s documented LightBurn and Laserbox workflow](https://support.xtool.com/article/647)
-- [Early LightBurn forum discussion about Makeblock Laserbox compatibility](https://forum.lightburnsoftware.com/t/makeblock-laserbox-and-lightburn/27758)
-- [Prior community discussion of a Laserbox bridge](https://forum.lightburnsoftware.com/t/can-lightburn-be-used-as-a-gcode-generator/71515)
+- [Driver setup, controls and test results](https://github.com/TheMHD1/laserbox-lightburn)
+- [xTool’s LightBurn and Laserbox export workflow](https://support.xtool.com/article/647)
+- [Original Makeblock Laserbox discussion on the LightBurn forum](https://forum.lightburnsoftware.com/t/makeblock-laserbox-and-lightburn/27758)
+- [Community discussion of Laserbox job translation](https://forum.lightburnsoftware.com/t/can-lightburn-be-used-as-a-gcode-generator/71515)
 - [The separate laserbox-linux project](https://github.com/jkramer5103/laserbox-linux)

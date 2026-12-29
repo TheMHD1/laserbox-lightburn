@@ -1,70 +1,55 @@
-# How it works
+# How the LightBurn driver works
 
-```
-LightBurn ──── 20005 ───┐
-                        ├── driver ── USB or network ── Laserbox
-Dashboard ──── 20006 ───┘                               8080 jobs and status
-   │  20004                                             8081 events
-   └── network page 20080, with PIN (optional)          8329 camera
-```
+The driver connects LightBurn’s native GRBL interface to the stock Makeblock Laserbox Education controller. It runs locally on Windows, macOS or Linux. LightBurn and the dashboard share one driver and one paired machine.
 
-The laser's own software is not changed. The driver sends what the original Laserbox app would send.
+![LightBurn passes the program to the local Laserbox driver over TCP. The driver converts and transfers it over USB, Ethernet or Wi-Fi.](images/bridge.png)
 
-## The parts
+## From a LightBurn layer to a machine job
 
-- **Driver.** Looks like a GRBL laser to LightBurn. It checks and converts jobs, uploads them, watches the machine, and handles Pause, Stop and the copier guard.
-- **Dashboard.** A web page on your own computer. It talks to the driver and shows the machine, the camera and the Shop tools.
-- **Network page.** Passes a fixed list of requests from other computers to the dashboard. It is off until you switch it on.
+1. **Receive.** The Laserbox LIVE profile sends GRBL commands to the driver on the same computer. The driver assembles the complete program. Frame uses a separate completion rule because LightBurn can omit the normal end marker.
+2. **Check.** The driver checks the paired machine, supported instructions, 490 × 290 mm bed limits, material thickness and controller state. It blocks known faults and an open lid. Missing readings can produce warnings. The optional attended start requires a fresh closed-lid event.
+3. **Convert.** LightBurn coordinates, focus height, scan rows, speed, power and layer air changes become one job in the original controller’s format. A frame requests zero power.
+4. **Transfer.** The driver sends the job directly over USB networking, Ethernet or Wi-Fi. The controller stores it locally. By default the operator checks the displayed outline and confirms the waiting job with the physical button.
+5. **Follow.** The driver tracks status and controller events, handles Pause and Stop requests and reports completion to LightBurn. It checks for head movement again before transferring another job.
 
-`laserbox run` starts all of them. If the dashboard crashes, it is started again. The driver does not depend on it.
+After transfer, the Laserbox can continue without a computer connection. Stop depends on a working link and a responsive controller. Use the manufacturer’s emergency procedure if the job state is uncertain. [Operator guidance](../SAFETY.md)
 
-## The life of a job
+## Connections and profiles
 
-1. LightBurn sends GRBL lines. The driver collects them until the job is complete. Nothing goes to the machine yet.
-2. The driver checks it: known commands, inside the 490 x 290 mm bed, thickness confirmed, lid not open, water and machine all right. If something is wrong, the job is refused with a sentence that says why.
-3. It converts the job: coordinates, focus height, power, air, and the original header and footer. For an untested model it also checks that the laser stays off.
-4. It uploads the job as a ZIP. The state becomes `P_ONLINE_READY_WORK`, and the button lights up.
-5. You press the button. The machine works from its own copy of the job.
-6. The driver watches until the machine has ended, waits until the head is home, and tells LightBurn that it is ready again.
+The live profile always uses GRBL over TCP at `127.0.0.1:20005`. The driver chooses the **printer** connection. It prefers a connected USB network adapter and can remember network addresses for the paired machine. Before accepting a device at a known address it checks the saved identity.
 
-**After the upload the job no longer needs the computer.** If LightBurn or the connection fails, a running job goes on, and Stop on the computer cannot reach it. The lid, the button and the power switch are at the machine for that reason.
-
-## Finding the machine
-
-USB is used when the cable is in, otherwise the network. The driver works with one machine only, the one from `laserbox setup`. It recognises it by its serial number and does not accept another one at the same address. Over USB it learns the network addresses by itself.
-
-## Ports
-
-| Port | Used for | Who can reach it |
+| Local service | Default port | Purpose |
 |---|---|---|
-| 20005 | LightBurn to driver | this computer |
-| 20006 | dashboard to driver, with a key | this computer |
-| 20004 | dashboard | this computer |
-| 20003 | preview for LightBurn. It only draws | this computer |
-| 20080 | network page with PIN | private networks, only if switched on |
+| LightBurn live driver | 20005 | Receive GRBL programs and real-time commands. |
+| Dashboard | 20004 | Operate and monitor the paired machine from a browser on this computer. |
+| Driver API | 20006 | Exchange authenticated requests between the dashboard and the driver. [API reference](LIVE_API.md) |
+| Preview device | 20003 | Receive LightBurn programs for local preview only. |
+| Optional network page | 20080 | Share selected dashboard functions on a trusted LAN. Disabled by default. [Permissions](USE.md#from-another-computer) |
+
+The simulator uses separate temporary settings and its dashboard opens on port 21004. The launcher manages the driver and dashboard as separate processes. A dashboard restart leaves the driver running.
+
+## Camera and placement
+
+The driver reads the machine’s calibration grid and corrects the image for material height. It can apply a local camera match and lighting balance if a reference is available. LightBurn receives the result as a network camera. The dashboard stores the job outline and available bed photos for later review.
+
+The camera image can freeze during a job. Use the overlay for placement and supervise the physical machine directly. [Set up the camera](CAMERA.md)
+
+## What the machine reports
+
+The controller reports job state, selected temperatures, lid events, cooling faults and exhaust information. The driver combines these sources to show available readings and flag missing or stale data. Position comes from the last commanded move after homing. The controller supplies no independent XY measurement.
+
+The air pump is controlled by layer. The fans and purifier remain under the stock controller. [Air and extraction](FEATURES.md#air-assist-and-exhaust)
 
 ## Files
 
-Everything is in one folder of your user account:
-
-- Mac: `~/Library/Application Support/Laserbox LightBurn`
-- Windows: `%LOCALAPPDATA%\Laserbox LightBurn`
-- Linux: `~/.local/share/laserbox-lightburn`
-
-| Inside | What |
+| Platform | Support folder |
 |---|---|
-| `private/` | which laser is yours, its camera grid, network addresses, PIN, keys, job history with photos. **Never share it** |
-| `logs/` | what the driver and dashboard did |
-| `shop/` | camera match, offcuts, quotes |
-| `backups/` | copies of the machine's settings |
+| macOS | `~/Library/Application Support/Laserbox LightBurn` |
+| Windows | `%LOCALAPPDATA%\Laserbox LightBurn` |
+| Linux | `~/.local/share/laserbox-lightburn` |
 
-Set the environment variable `LASERBOX_HOME` to use another folder.
+The `private/` folder holds the machine binding, camera grid, history, photos and keys. Other folders contain logs, Shop data and calibration backups. Keep the entire support folder private. `LASERBOX_HOME` selects a different location for testing.
 
-## What keeps it safe
+## Further reading
 
-- Jobs start with the button on the machine. Starting from the computer is off by default, ends by itself, needs a closed lid that was seen to close, and is not possible from the network page.
-- Whatever is unknown counts as "no": lid, thickness, model, state.
-- Stop is repeated until the machine is idle, and "stopped" is said only when the machine shows it.
-- A copy job of the machine itself is cancelled.
-
-These are checks in software. They do not replace you. See [SAFETY](../SAFETY.md).
+[Controller protocol](knowledge/protocol.md) · [Job format](knowledge/job-format.md) · [LightBurn integration](knowledge/lightburn.md) · [Camera projection](knowledge/camera.md) · [Development](DEVELOPING.md)

@@ -1,43 +1,56 @@
-# Laserbox for LightBurn on Windows
+# LightBurn driver for Windows
 
-**Tested on USB and network.** This bridge is for the original Makeblock Laserbox Education, MLP V_low_ST407. LightBurn runs on the same PC as the bridge. The laser keeps its stock firmware.
+Use LightBurn on the same PC as the driver. The installer and portable version support **Windows 10 and 11 x64** with .NET Framework 4.8. Both run under your Windows account with their own Python runtime.
+
+[Installer](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Setup-x64.exe) · [Portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Portable-x64.zip) · [Checksums](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/SHA256SUMS.txt)
 
 ## Choose a download
 
-**Laserbox-Setup-x64.exe** installs for your Windows account and adds a Start menu shortcut. **Laserbox-Portable-x64.zip** runs from an extracted folder. Keep the entire folder together. Both include the same bridge, dashboard, shop tools, simulation, LightBurn profiles and test jobs. No separate Python installation or administrator account is required.
+- **Laserbox-Setup-x64.exe** installs for your account and adds a Start menu shortcut.
+- **Laserbox-Portable-x64.zip** runs from an extracted folder. Keep the entire folder together and open **Laserbox for LightBurn.exe**.
 
-Use Windows 10 or 11 x64 with .NET Framework 4.8 and a licensed copy of LightBurn. The program is unsigned. Check that your download came from this project’s GitHub release and compare it against SHA256SUMS.txt. LightBurn and device drivers are separate products.
+Both include **the Laserbox driver**, launcher, live and preview LightBurn profiles, dashboard, camera and Shop tools, materials, simulator and test jobs. Install LightBurn separately. The project is an unsigned alpha. Download from the [project release](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.2) and compare your file with the published SHA-256 checksum.
 
 ## Try the simulator
 
-Open **Laserbox for LightBurn** and click **Try simulator**. The window opens a local demo in your browser. Choose **Toolpath → Example → Play preview**. Press **Close simulator** to end it. The simulator uses separate ports and temporary settings.
+Open **Laserbox for LightBurn** and choose **Try simulator**. The dashboard opens in the browser. Select **Toolpath → Example → Play preview**. The simulator uses separate ports and temporary settings. Choose **Close simulator** to finish.
 
-## Connect your machine
+## Connect the Laserbox
 
-1. Read the safety guide, keep the machine attended and finish any work in progress. Close any other Laserbox driver or vendor app controlling it.
-2. Connect the Laserbox by USB or to a trusted, isolated network. USB appears as a network adapter. If Windows does not recognize it, check Device Manager and the manufacturer’s USB driver. You can also use Ethernet.
-3. For USB, leave the IP field empty. For a network connection, enter the printer’s private IPv4 address from your router. Choose **Pair Laserbox** and confirm the model. This reads the identity and camera grid. It does not send a job.
-4. In LightBurn, choose **Devices → Import**, select **Laserbox-LIVE.lbdev** in the folder that opens, then select **Laserbox LIVE**. Choose **Absolute Coords**. The profile points to the bridge on the PC. Leave its loopback address unchanged.
-5. Click **Start bridge**. The dashboard opens at http://127.0.0.1:20004/. Use **Refresh** to check its state or **Open dashboard** to reopen it. Set the measured material thickness before sending work.
+Read [Safety](../SAFETY.md), finish any work in progress and close other programs controlling the machine. Keep the computer and operator beside the laser.
 
-The **Laserbox-preview.lbdev** profile is for local previews only. **Device profiles** exports both profiles and the optional material library. The live device uses TCP port 20005. The preview uses 20003.
+- **USB** — Connect a USB data cable and leave the launcher’s IP field empty. Windows should show a USB network adapter in Device Manager.
+- **Ethernet** — Connect to a trusted, isolated network. Enter the Laserbox’s private IPv4 address from the router.
+- **Wi-Fi** — Connect the Laserbox and PC to the same trusted network. Enter the printer’s Wi-Fi address. If switching from Ethernet, disconnect the network cable while the machine is idle.
+
+**USB driver details.** The included Laserbox driver handles jobs and status. Windows manages the USB network adapter separately. If Device Manager shows an unknown device, check the data cable and follow [Microsoft’s driver update instructions](https://support.microsoft.com/en-us/windows/update-drivers-through-device-manager-in-windows-ec62f46c-ff14-c91d-eead-d7126dc1f7b6). If it remains unrecognized, contact Makeblock for the correct adapter driver or use a network connection.
+
+## Pair and import the profile
+
+1. Choose **Pair Laserbox** and confirm the original Education model, MLP / `V_low_ST407`. Pairing reads the machine identity and camera grid. It sends no job.
+2. In LightBurn, choose **Devices → Import**. Select **Laserbox-LIVE.lbdev** in the folder that opens. **Device profiles** reopens the folder and also exports the preview profile and material library.
+3. Select **Laserbox LIVE** and **Absolute Coords**. Keep the 490 × 290 mm bed, top-left origin and local TCP address. The driver handles the physical connection even when the printer is plugged in via USB.
+4. Choose **Start bridge** in the launcher. The [dashboard](http://127.0.0.1:20004/) opens in your browser. **Refresh** checks the driver state and **Open dashboard** reopens the page.
+5. Confirm the measured material thickness on **Live laser → Material**. Verify the machine state and job outline before confirming work at the laser.
+
+The live LightBurn device uses local TCP port 20005. **Laserbox-preview.lbdev** uses 20003 for local previews.
 
 ## Air, focus and camera
 
-The **Air** switch on each LightBurn layer controls the air pump. Use `$AIR=AUTO` to follow layers after a manual override. Air assist and exhaust are separate systems.
-
-Use the dashboard’s thickness field or type `$T=3` in the LightBurn Console for a measured 3 mm sheet. The driver uses thickness for focus. Change it to match your material.
-
-Choose **Camera files** to generate local LightBurn calibration templates for 3 mm. Follow [the camera guide](CAMERA.md) and use the corrected URL from your own dashboard. Keep the camera URL private. Check placement on your machine before relying on the overlay.
+- Leave the Console setting at `$AIR=AUTO` for each layer’s **Air** switch to control the pump. The dashboard monitors exhaust fans and purifier warnings separately.
+- Enter measured thickness on the dashboard or use a Console command such as `$T=3` for a measured 3 mm sheet. This sets the focus height.
+- Choose **Camera files** for 3 mm calibration templates. Follow the [camera guide](CAMERA.md) for other heights and the corrected URL. Keep that address private.
 
 ## Test jobs
 
-**Test jobs** opens the examples folder. Start with the zero-power motion and air file. The second file requests laser output. Read the [test guide](../examples/README.md) and confirm the job at the machine. Do not press the button when no job is waiting. The stock copier can start an unexpected burn.
+Choose **Test jobs** for the bundled examples. Start with the zero-power motion and air file. The second file requests actual laser output at 10% and 8 mm/s. Read the [test guide](../examples/README.md) first. Press the machine button only when the expected job is waiting. Pressing it with no queued job can trigger the stock copier.
 
 ## Stop, update or remove
 
-A job can keep running after the PC disconnects. Closing the launcher leaves the live bridge running. **Close idle bridge** is for shutting down an idle driver. It is not an emergency stop.
+Closing the launcher leaves the live driver running. **Close idle bridge** shuts down an idle driver. A job can keep running after a PC disconnects. In an emergency follow the manufacturer’s shutdown procedure at the machine.
 
-After the job and head movement have ended, close the idle bridge, exit the launcher, then run the new installer or replace the portable folder. Remove an installed copy through **Settings → Apps → Installed apps**. Local data stays under `%LOCALAPPDATA%\Laserbox LightBurn`. You can reopen it with **App data**.
+After the job and head movement have ended, close the idle bridge and exit the launcher. Run a newer installer or replace the extracted portable folder. To remove an installed copy, use **Settings → Apps → Installed apps**. User data stays under `%LOCALAPPDATA%\Laserbox LightBurn`. The launcher’s **App data** button opens it.
 
-**Diagnostics** creates a local report. Review the file before sharing. Never publish the app data folder, raw logs, private camera addresses, serial numbers, photos or keys. The bundled `laserbox.cmd` exposes the command line for advanced users.
+**Diagnostics** creates a local report. Review it before sharing. Keep machine data, serial numbers, photos, camera addresses, logs and keys private. The bundled `laserbox.cmd` provides command-line access.
+
+[Daily controls](USE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Tested configurations](TESTED.md)

@@ -1,136 +1,114 @@
-# Daily use
+# LightBurn controls and daily operation
 
-Stay with the machine while it works. If anything looks wrong, **open the lid**. The rules are in [SAFETY](../SAFETY.md).
+[Setup](INSTALL.md) · [Camera](CAMERA.md) · [Driver features](FEATURES.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+Use **Laserbox LIVE** in LightBurn for the physical machine. **Laserbox-preview** and the dashboard’s Toolpath tab provide local previews. Read [Safety](../SAFETY.md) and stay with the machine throughout a job.
 
 ## Run a job
 
-1. Switch the Laserbox on. In LightBurn choose the device **Laserbox LIVE** and **Start From: Absolute Coords**. The bed is 490 x 290 mm, with the origin at the top left.
-2. Put the material in and [set its thickness](#thickness-and-focus). Do it whenever the material changes.
-3. Press **Start** in LightBurn. The job is checked, uploaded, and waits. The laser is still off.
-4. Look at the outline on the bed photo, on the dashboard's **Live laser** page. If it is in the wrong place, press **Stop**, correct it and send it again.
-5. Close the lid and press the button on the Laserbox.
+1. Choose **Laserbox LIVE** and set **Start From** to **Absolute Coords**. The live bed is 490 × 290 mm with the origin at the top left.
+2. Secure the material, confirm its [measured thickness](#thickness-and-focus) and check the layer speeds, power, passes and **Air** settings. Verify cooling and extraction at the machine.
+3. Choose **Frame** for a beam-off outline or **Start** to send the job. The driver validates and transfers the complete program. The default workflow waits for confirmation.
+4. Review the job name, outline and bed photo under **Live laser** in the [dashboard](http://127.0.0.1:20004/). If placement is wrong, cancel the waiting job with **Stop**, wait for confirmation and correct the design.
+5. Confirm that the expected job is waiting. With the lid closed and the bed clear, use the machine button once.
 
-**Never press the button when no job is waiting.** The machine then copies what it sees on the bed and burns.
-
-**Frame** is also an uploaded job, with the laser off. It needs the button too.
+> [!WARNING]
+> Pressing the machine button with no job waiting can trigger the built-in copier and start a burn. A stored job can continue if the computer disconnects.
 
 ## Pause and stop
 
-- **Pause** in LightBurn or on the dashboard. To go on, close the lid and press the button **once, briefly**. A long press or two quick presses do not work.
-- **Stop** in LightBurn or on the dashboard. It takes about two seconds. The head then goes back to its corner, so keep the lid closed.
-- **The lid** pauses a running job and cancels a waiting one.
-- If you see **NOT CONFIRMED**, nobody knows if the machine obeyed. Open the lid or switch it off.
+| Action | How it works |
+|---|---|
+| **Pause** | Use LightBurn or the dashboard. Check the machine locally and wait for the paused state. |
+| **Resume** | Check the work area, close the lid and press the machine button once, briefly. |
+| **Stop** | Use LightBurn or the dashboard. The driver requests cancellation and monitors the controller. Keep clear while the head returns. |
+| **Stop unconfirmed or connection lost** | Treat the machine as active. Follow the manufacturer’s emergency procedure at the laser. |
 
-After the upload, the job is stored in the machine. If LightBurn is closed or the connection breaks, the job goes on.
+In the [recorded tests](TESTED.md), Stop took approximately 2–2.5 seconds while paused or moving with the beam off. Software Stop depends on the connection and controller response. A reported idle state cannot independently establish beam shutdown.
 
 ## Thickness and focus
 
-The driver sets the height of the head from the thickness. A wrong value gives a bad focus, and the head could hit the material.
+The driver sets focus from the material thickness. An incorrect value can cause a collision. Measure the sheet and confirm the thickness after every driver restart and material change.
 
-- Measure with calipers. Type `$T=3` in LightBurn's Console for 3 mm, use a button in LightBurn's **Macros** window, or set it on the Live page.
-- After a restart the driver shows the last thickness but waits until you confirm it.
-- The range is 0 to 20 mm.
-- The machine can measure it by itself, with `$M` or **Measure**. Confirm the result with calipers.
+- Use **Live laser → Material**, a thickness macro or the Console. For a measured 3 mm sheet, enter `$T=3`.
+- The accepted range is 0–20 mm. Use **Measure** or `$M` only after enabling movement. Check the reading against calipers.
+- Refresh the [camera overlay](CAMERA.md) at the new height before using it for placement.
 
 ## Air assist
 
-The driver follows the **Air** switch of each LightBurn layer. Use air for cutting: it keeps flames down. For engraving, some materials look better without.
+The **Air** switch on each LightBurn layer controls the built-in nozzle pump. Automatic mode follows layer changes. Air assist helps protect the lens and suppress flames during cutting. Use it for cuts.
 
-`$AIR=ON` or `$AIR=OFF` overrules the layers for every job until you type `$AIR=AUTO`.
+| Console command | Effect |
+|---|---|
+| `$AIR` | Display the current mode. |
+| `$AIR=AUTO` | Use each layer’s **Air** switch. This is the default. |
+| `$AIR=ON` | Force the pump on for subsequent jobs. |
+| `$AIR=OFF` | Force the pump off for subsequent jobs. Review material and fire risk before using this override. |
+
+Changes apply to the next job. Return to `$AIR=AUTO` to restore layer control. **Exhaust remains separate.** Check the dashboard for fan faults, purifier speed and low-airflow warnings, then verify extraction at the machine.
 
 ## Power and speed
 
-They come from your LightBurn layers. The material presets on the Live page come from the original app and were not tested. Start on scrap. A power of 10 % left no mark on 3 mm acrylic at 15 mm/s.
+Set speed, power and passes in LightBurn. The live profile uses an S-value maximum of 1000. The material library contains starting points that require testing on approved scrap. A percentage is a controller request, not a measurement of emitted optical power.
 
-## Commands in LightBurn's Console
+## Commands in LightBurn’s Console
 
-| Type | What it does |
+| Command | Function |
 |---|---|
-| `$T=3`, `$T` | sets the thickness to 3 mm, shows it |
-| `$LB` | shows state, water, lid, fans, air and cooling |
-| `$AIR=AUTO`, `$AIR=ON`, `$AIR=OFF` | air by layer, always on, always off |
-| `$FAST=1`, `$FAST=0` | faster travel and row changes, on or off. Compare quality on an approved scrap before applying new settings |
-| `$MOVE`, `$MOVE=OFF` | allows moving the head for 10 minutes, ends it |
-| `$H` | homes the head. Cannot be stopped from the computer |
-| `$M` | measures the thickness |
-| `$ARM`, `$ARM=30` | allows a start from the computer for 15 or 30 minutes |
-| `$START=CODE` | starts the waiting job with this code |
-| `$DISARM` | ends the permission |
+| `$LB` | Show machine state, water, lid, exhaust, cooling, air mode, material thickness and available position information. |
+| `$T`, `$T=3` | Read thickness or set a measured 3 mm thickness. |
+| `$AIR`, `$AIR=AUTO` | Read air mode or restore per-layer control. |
+| `$FAST`, `$FAST=1`, `$FAST=0` | Check, enable or disable faster travel and row changes. Compare the result on scrap. |
+| `$MOVE`, `$MOVE=OFF` | Enable head movement for ten minutes or end permission. |
+| `$H` | Home the head. Homing cannot be stopped from the computer. |
+| `$M` | Measure material thickness. |
+| `$DISARM` | End temporary computer-start permission. |
 
-`$H`, `$M` and LightBurn's arrow buttons need `$MOVE` first. The laser stays off. **The lid does not stop such a move**, so the bed must be clear and your hands out.
+**Home, Measure and jog** require movement permission. Keep the bed clear, hands outside and enclosure closed. Lid opening may not stop motor travel. The driver reports the last commanded location after homing. The controller provides no measured position feedback.
 
 ## The dashboard
 
-Open `http://127.0.0.1:20004` on the computer that runs the driver.
+The [local dashboard](http://127.0.0.1:20004/) has separate views for live control, the camera, toolpath previews, motion, quality, Shop and setup. [Full dashboard tour](FEATURES.md#dashboard)
 
-- **Live laser:** state, lid, water, fans, faults, Pause, Stop, thickness, bed photo with the outline, job history, moving the head. A red band means that the buttons control the real machine.
-- **Camera:** the bed picture, and the address for LightBurn. See [CAMERA](CAMERA.md).
-- **Toolpath, Motion, Quality:** look at a G-code file and calculate. They only draw. A grey band says **PREVIEW**.
-- **Shop:** see below.
-
-On the Live page you can also send a G-code file saved from LightBurn, or send an old job again. Both are checked and then wait for the button, with the thickness set now.
-
-**Live laser → Maintenance → Back up settings and calibration** saves available settings, the paired grid and calibration files under `backups` in the [support folder](HOW_IT_WORKS.md#files). It reads the idle machine and makes a local manifest. Missing files are listed. There is no automatic restore or firmware write. Keep these files private.
-
-**Setup → Session log** records up to 15 minutes or 2,048 entries from the current dashboard status and event stream. Keep the page open. You can add a marker, finish and download the JSON report. The report includes readings, interruptions and state transitions without job names, camera images or raw controller messages.
-
-**Setup → Device and API** offers downloads of the live and preview LightBurn profiles. The live profile uses the Air switch of each layer when `$AIR=AUTO` is set. The exhaust fans operate independently of the air pump.
+- **Live laser** shows status, progress, the job outline, bed photos and recent jobs. A saved LightBurn G-code file or a previous job can be submitted with the current thickness. The normal checks and confirmation still apply.
+- **Maintenance → Back up settings and calibration** saves available settings, the paired grid and calibration files with a manifest under `backups` in the [support folder](HOW_IT_WORKS.md#files). Missing files are listed. Keep these read-only backups private.
+- **Setup → Session log** records up to 15 minutes or 2,048 entries. Keep the page open to add markers and download a JSON report. Reports exclude job names, camera images and raw controller messages.
+- **Setup → Device and API** exports the live and preview profiles.
 
 ## Shop tools
 
-- **Camera matching:** makes the camera agree with the beam. Do this first, the others depend on it.
-- **Trace a drawing:** a pen drawing on white paper becomes lines for LightBurn.
-- **Offcut shelf:** remembers leftover pieces with a photo and finds one that fits a design.
-- **Loose blanks:** puts a design on each blank that lies on the bed.
-- **Print and cut:** prints a sheet with marks, finds them on the bed, and places the cut.
-- **Quotes:** works out a price from your own rates.
-- **Tube care:** water temperature, dew point, and reminders by job hours.
-
-They make drawings for LightBurn or jobs that wait for the button. None of them starts the laser. The tools that use the camera were tried with pictures, not yet with finished pieces, so test on scrap.
+Open **Shop** for camera matching, loose blanks, offcuts, print and cut, quotes, tracing and tube care. [See all seven tools](FEATURES.md#seven-shop-tools). Verify new camera-based layouts on scrap before using finished pieces.
 
 ## From another computer
 
-The network page shows the dashboard on phones and other computers in your network. It is off until you switch it on:
+The optional network dashboard starts disabled. Use it only on a [trusted, isolated network](../SAFETY.md#the-machine-has-no-password). LightBurn itself stays on the driver computer.
 
-```
-laserbox network-page on
-laserbox network-page pin
-laserbox network-page off
-```
+| Command on the driver computer | Purpose |
+|---|---|
+| `laserbox network-page on` | Enable the page on port 20080. |
+| `laserbox network-page pin` | Show the PIN locally. |
+| `laserbox network-page status` | Check whether sharing is enabled. |
+| `laserbox network-page off` | Disable sharing. |
 
-Then open `http://NAME-OF-THE-COMPUTER.local:20080`.
-
-- **Everyone in your network** can look, see the camera and press Stop.
-- **With the PIN** you can also send jobs, pause and change the thickness.
-- **Starting, moving the head and backups are not possible from there.** Someone at the machine presses the button.
-
-LightBurn itself must run on the computer with the driver.
+Open the driver computer’s local network address on port 20080. Anyone who can reach the page can view the dashboard and camera and request Stop. The PIN also allows job submission, Pause and thickness changes. Starting, moving the head and creating backups require the local computer. The dashboard PIN does not protect the Laserbox itself.
 
 ## Start without the button
 
-Off by default. **The machine does not check the lid for this kind of start.** The driver checks it just before. Use it only while you stand at the machine. The physical confirmation button is the default.
+The optional attended computer start is off by default. The machine does not enforce its normal lid check for this request. The driver checks recent lid events and requires an operator at the machine. Only beam-off starts were tested. Keep physical confirmation as the normal workflow.
 
-1. Open and close the lid once, so that the driver knows it.
-2. On the Live page choose **Allow for a short time**, then **Start this job**. Or type `$ARM` in the Console, send the job, and type `$START=CODE` with the code you see.
-3. The job starts after 5 seconds. Stop cancels it.
-
-The permission ends by itself, and with a Stop, a fault, a lost connection or a restart. It never resumes a paused job.
+The local **Start from this computer** panel provides temporary permission, a job-specific confirmation and a five-second countdown. The corresponding local Console controls are `$ARM` for a 15-minute permission, `$START=CODE` for the specific waiting job and `$DISARM` to withdraw permission. Stop cancels the countdown. Permission expires and also ends on Stop, a fault, a lost connection or restart. It cannot resume a paused job. See [operator precautions](../SAFETY.md#starting-from-the-computer).
 
 ## Messages
 
-| You see | It means | Do this |
-|---|---|---|
-| Set the material thickness first | not confirmed since the last start | set it, press Start again |
-| The head is still returning | the last job has just ended | wait, the job is sent by itself |
-| Ready. Press the button | the job is uploaded, the laser is off | check the bed, close the lid, press the button |
-| Paused | you paused, or the lid was opened | close the lid, press the button briefly |
-| Stopping, or Stop requested | the machine has not answered yet | watch the machine |
-| **NOT CONFIRMED** | nobody knows if the machine obeyed | **open the lid or switch it off** |
-| Lost contact | the connection failed, the job may still run | go to the machine |
-| The Laserbox reports a fault | the machine found a problem | look at it. Most faults end only when it is switched off and on |
-| No fan or airflow problem reported | only that | check by hand that air leaves the hose |
-| The purifier sped up | the filter or hose may be filling up | check both |
-| The Laserbox is asleep | it went to sleep | open and close the lid, press Start again |
-| Unknown | exactly that | look at the machine |
+| Message | Next step |
+|---|---|
+| Set the material thickness first | Confirm the measured thickness for this session. |
+| The head is still returning | Wait for the driver to confirm rest. After connecting, this can take about 40 seconds if a home cycle was not observed. |
+| Ready. Press the button | Verify the waiting job and placement before confirming at the machine. |
+| Stopping | Monitor locally until the controller responds and the head has stopped. |
+| **NOT CONFIRMED** or lost contact | Treat the machine as active and follow the emergency procedure at the laser. |
+| No fan or airflow problem reported | Verify actual extraction at the hose. |
+| The purifier sped up | Inspect the filter and hose when safe to do so. |
+| Unknown or stale readings | Check the machine and connection locally before proceeding. |
 
-For anything else: `laserbox doctor` and [Troubleshooting](TROUBLESHOOTING.md).
+Use **Diagnostics** on Windows or `laserbox doctor` for a local report. [Troubleshooting](TROUBLESHOOTING.md)

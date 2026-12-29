@@ -1,11 +1,11 @@
-# The driver interface
+# Local Laserbox driver API
 
-For programmers. A short overview is in [DEVELOPING](DEVELOPING.md#the-driver-interface).
+This reference describes the JSON interface between the dashboard and the Laserbox driver. LightBurn uses the separate [GRBL device connection](knowledge/lightburn.md). For a short summary see [Development](DEVELOPING.md#the-driver-interface).
 
 The driver serves this JSON interface on `127.0.0.1:20006`. The dashboard on 20004 is its only intended client. [`laserbox/live_api.py`](../laserbox/live_api.py) implements the HTTP side. The driver supplies a `controller` object and never handles HTTP itself.
 
 ```
-LightBurn ── 20005 ──> live driver ──> Laserbox (USB or network)
+LightBurn ── 20005 ──> live driver ──> Laserbox (USB, Ethernet or Wi-Fi)
 browser ── 20004 ──> dashboard ── 20006, token ──> live driver
 ```
 
@@ -16,7 +16,7 @@ The browser never talks to 20006 and never sees the token.
 - Uploading, **send again** and dropping a file never start a job. The job waits for the button on the Laserbox.
 - `start` exists only behind the driver's own opt-in gate, `attended_start`. It is off by default. The gate decides. This interface checks again and refuses when anything is missing or unknown.
 - `resume` always answers `409 button_required`. Only the button on the machine resumes a job.
-- Nothing here can ignore the lid or any other safety check.
+- Attended computer start requires fresh lid and fault readings. A software check cannot establish the state of a hardware interlock.
 - `stop` takes no other lock and does not read the state first. `accepted` means the request was taken. The job has stopped only when the state says so.
 
 ## Requests

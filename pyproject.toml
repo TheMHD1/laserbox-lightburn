@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "laserbox-lightburn"
 dynamic = ["version"]
-description = "Local LightBurn bridge, simulator and camera tools for the original Makeblock Laserbox"
+description = "LightBurn driver for Makeblock Laserbox Education with camera, layer air assist, dashboard and simulator"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
