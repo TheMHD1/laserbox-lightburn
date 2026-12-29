@@ -51,7 +51,10 @@ def python_in(folder):
 
 def command(python=None):
     """What the system starts at log-in."""
-    found = runner.program(python or installed_python())
+    # A bundled Windows runtime must keep using its own modules, even if an
+    # older source installation recorded a different interpreter.
+    bundled = os.name == "nt" and Path(sys.executable).with_name("laserbox-bundle.txt").is_file()
+    found = runner.program(python or (sys.executable if bundled else installed_python()))
     if os.name == "nt":                          # pythonw has no window
         quiet = Path(found[0]).with_name("pythonw.exe")
         if quiet.is_file():

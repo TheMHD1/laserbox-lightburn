@@ -76,6 +76,9 @@ def _run(args):
     from . import binding, install, lightburn_profile, runner, service, wizard
     from .live_api import LiveClient
     name = args.command
+    if name in ("install", "update", "uninstall") and Path(sys.executable).with_name("laserbox-bundle.txt").is_file():
+        raise ValueError("Use the Windows installer to update, or Installed apps to remove the program. "
+                         "For a portable copy, close the idle bridge before replacing or deleting its folder.")
     if name == "version":
         print(__version__)
     elif name == "find":

@@ -5,3 +5,5 @@
 *.bat text eol=crlf
 *.png binary
 *.pdf binary
+*.cmd text eol=crlf
+*.gcode text eol=lf
