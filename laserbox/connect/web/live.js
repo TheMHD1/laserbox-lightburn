@@ -90,6 +90,17 @@ const liveView=(()=>{
       advice=machine.online===false?machine.message||"Check its power and its USB or network cable.":
         l?.outcome?"Last job: "+(l.message||OUTCOMES[l.outcome]+"."):"Send a job from LightBurn with Start, using the device Laserbox LIVE.";
     }
+    if(session?.simulated){
+      if(lost||!up){phase="Simulator unavailable";advice="Restart laserbox demo to reconnect.";}
+      else if(j){
+        phase=j.stopping?"Stopping simulation":j.phase==="waiting"?"Simulated upload ready":
+          j.phase==="paused"?"Simulation paused":"Simulated job";
+        advice="Use Stop to clear this simulated job. Use Toolpath to play a preview.";
+      }else{
+        phase="Simulator ready";
+        advice="Choose Toolpath → Example to play a local preview. No hardware or LightBurn connection is needed.";
+      }
+    }
     put("lv-phase",phase);put("lv-advice",advice);put("lv-name",j?.name||"");
     $("lv-progress").hidden=!j||j.progress_pct===null;
     if(j?.progress_pct!=null)$("lv-progress").value=j.progress_pct;
@@ -132,10 +143,12 @@ const liveView=(()=>{
   function strip(j,lost){
     const moving=running()&&state.head?.moving===true,visible=!shown&&!!(j||lost||moving);
     $("live-strip").hidden=!visible;
+    if(visible&&session?.simulated)return put("strip-text","SIMULATION · "+(lost?"Connection lost":"Simulated job"));
     if(visible)put("strip-text",!j&&!lost?"THE HEAD IS MOVING":"REAL JOB · "+(lost?"contact with the driver is lost":j.stopping?"Stopping":PHASES[j.phase]||"Working")+
       (j?.progress_pct!=null?" · "+num(j.progress_pct,0)+"%":"")+(running()&&badAir(state.exhaust)?" · "+state.exhaust.text:"")+(running()&&badWater(state.cooling)?" · "+state.cooling.text:""));
   }
   function drawStart(j){
+    if(session?.simulated){$("lv-start").hidden=true;return;}
     const g=state.attended_start,waiting=j?.phase==="waiting"&&!j.stopping,counting=g.countdown_s!==null;
     $("lv-start").hidden=remote()?!waiting&&!g.armed:!g.available||!(waiting||g.armed);
     if($("lv-start").hidden)return;
@@ -253,8 +266,11 @@ const liveView=(()=>{
   const UPLOAD="\n\nIt is checked, uploaded, and then WAITS. Nothing starts until you press the button on the Laserbox.";
   const using=()=>state.thickness.mm===null?"The material thickness is not "+(state.thickness.last_mm!=null?"confirmed":"set")+", so it will be refused.":"It will be prepared for "+state.thickness.mm+" mm material.";
   async function send(url,data,text){
-    if(!confirm(text+"\n\n"+using()+UPLOAD))return;
-    try{announce((await query(url,data,35000)).message);}catch(e){announce(e.message);}
+    if(!confirm(session?.simulated?"Send this file to the local simulator?":text+"\n\n"+using()+UPLOAD))return;
+    try{
+      const response=await query(url,data,35000);
+      announce(session?.simulated?"Sent to the local simulator.":response.message);
+    }catch(e){announce(e.message);}
     poll();
   }
   function sendFile(file){

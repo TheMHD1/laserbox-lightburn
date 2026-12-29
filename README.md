@@ -29,7 +29,14 @@ py -3 -m venv .venv
 .\.venv\Scripts\laserbox.exe demo
 ```
 
-Open [the simulator dashboard](http://127.0.0.1:21004/) on the same computer. End the demo with Ctrl+C. The demo leaves the real device profile and settings alone.
+Open [the simulator dashboard](http://127.0.0.1:21004/) on the same computer. Choose **Toolpath → Example → Play preview**. LightBurn pairing is disabled for the demo. End it with Ctrl+C. The demo leaves the real device profile and settings alone.
+
+<details>
+<summary>See the simulator dashboard</summary>
+
+![Example toolpath in the local simulator with simulated controller readings](docs/images/simulator.png)
+
+</details>
 
 ## Which machine
 

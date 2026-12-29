@@ -37,7 +37,7 @@ function panel(name) {
     $(tab.dataset.view).hidden = !selected;
   }
   liveView.show(name === "live"); shop.show(name === "shop");
-  if(name === "shop")$("mode-text").textContent="A job sent from here waits for the button on the Laserbox.";
+  if(name === "shop"&&!session?.simulated)$("mode-text").textContent="A job sent from here waits for the button on the Laserbox.";
   if (view === "motion") simulate();
   if (view === "job")showPlayer(playerState);
   if (view === "camera") {
@@ -81,6 +81,11 @@ function showProject(lb) {
   };
   $("overlay-status").textContent=lb.overlay?.loaded ? lb.overlay.width+" × "+lb.overlay.height+" px" :
     lb.overlay?.loaded===false ? "None loaded" : "Unknown";
+  if(session?.simulated){
+    mark("rest","Demo");
+    $("lb-hint").textContent="Pairing is off in the simulator. Choose Toolpath → Example to preview a design.";
+    return;
+  }
   const selected=lb.selected && lb.profile_matches===true;
   $("design").disabled = !selected;
   $("design-label").classList.toggle("disabled", !selected);
@@ -207,7 +212,8 @@ function showStatus(s) {
     current.freshStream&&!s.stream?.fresh);
   current = a;
   lastSample = a.sampled_unix || 0;
-  mark("link",a.online ? "Laserbox connected":"Laserbox offline", a.online?"good":"warn");
+  mark("link",session?.simulated ? (a.online?"Simulator connected":"Simulator offline") :
+    (a.online?"Laserbox connected":"Laserbox offline"), a.online?"good":"warn");
   const names={P_IDLE:"Idle",P_SLEEP:"Sleeping",P_ERROR:"Fault",P_ONLINE_READY_WORK:"Waiting for the button",P_HUNG:"Paused",P_RESET:"Reset",P_FOCUS:"Focus",P_FINISH:"End reported",P_WORKING:"Working state",P_AUTOWORKING:"Working state",OFFLINE:"Offline"};
   mark("state", names[a.state]||a.state, a.state==="P_IDLE"?"good":a.grbl==="Alarm"?"warn":"");
   function temperature(v) { return Number.isFinite(v) ? v.toFixed(1)+" °C" : "—"; }
@@ -752,8 +758,16 @@ async function init(){
   }
   if(session.simulated){
     document.querySelector('[data-view="live"]').textContent="Simulated laser";
-    $("pair").disabled=true;
-    $("design").disabled=true;
+    $("pair").disabled=$("more-lb").disabled=$("design").disabled=true;
+    $("design-label").classList.add("disabled");
+    $("connection-description").textContent="Demo mode uses a simulated device. Do not select a physical laser in LightBurn to try the demo.";
+    $("grbl-description").textContent="For offline playback, choose Toolpath → Example or open a local G-code file.";
+    $("preview-console-hint").hidden=true;
+    document.querySelector("#lv-drop p").textContent="Choose a saved file to test the simulated upload. Use Toolpath for playback.";
+    $("lv-down").querySelector("p:last-child").textContent="Start laserbox demo again to reconnect to the simulator.";
+    $("strip-stop").textContent="Stop simulation";
+    $("strip-open").textContent="Open simulator";
+    liveView.show(false);
   }
   for(const tab of document.querySelectorAll("[data-view]")) tab.onclick=()=>panel(tab.dataset.view);
   $("settings").onclick=()=>panel("setup");

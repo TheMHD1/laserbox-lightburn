@@ -399,6 +399,28 @@ async function checkLive(page, url) {
   stage("lost driver keeps Stop and reports an unconfirmed stop");
 }
 
+async function checkDemo(page, url) {
+  page.setDefaultTimeout(6800);
+  const errors=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  await page.route("**/api/session",async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),simulated:true}});
+  });
+  await page.goto(url+"/#live");
+  await page.locator("#lv-phase").filter({hasText:"Simulator ready"}).waitFor();
+  for (const name of ["live","setup","shop","job"]) {
+    await page.locator('button[data-view="'+name+'"]').click();
+    assert.equal(await page.locator("#mode-name").textContent(),"SIMULATION");
+    assert.match(await page.locator("#mode-text").textContent(),/simulated Laserbox/);
+    assert.doesNotMatch(await page.locator("body").innerText(),/Laserbox LIVE|REAL LASER/);
+  }
+  assert.ok(await page.locator("#pair").isDisabled());
+  assert.ok(await page.locator("#design").isDisabled());
+  assert.deepEqual(errors,[]);
+  console.log("Passed simulation labels and isolation from the live LightBurn profile");
+}
+
 async function run(check, ...options) {
   const fixture = spawn(process.env.PYTHON || "python3", ["-B","tests/dashboard_fixture.py","--port","0",...options], {
     cwd: root, env: {...process.env,PYTHONPATH:root}, stdio:["ignore","pipe","inherit"]
@@ -435,4 +457,4 @@ async function run(check, ...options) {
   }
 }
 
-Promise.all([run(check), run(checkLive,"--live")]).catch(error => {console.error(error);process.exitCode=1;});
+Promise.all([run(check), run(checkLive,"--live"), run(checkDemo,"--live")]).catch(error => {console.error(error);process.exitCode=1;});
