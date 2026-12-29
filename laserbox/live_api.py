@@ -419,6 +419,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(key, value)
         self.end_headers()
         self.wfile.write(data)
+        if status >= 400 and self.command == "POST":
+            # Closing with unread data can discard the error reply on Windows.
+            # Send EOF first, then discard at most one small buffer. Never wait
+            # for the claimed Content-Length or process a rejected body.
+            self.close_connection = True
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(.05)
+                self.rfile.read1(65536)
+            except OSError:
+                pass
 
     def handle_request_with(self, method):
         try:
@@ -432,12 +444,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({"error": str(exc)[:300], "code": exc.code}, 409)
             except Offline as exc:
                 self.reply({"error": str(exc)[:300], "code": "offline"}, 503)
-            except (BrokenPipeError, ConnectionResetError, socket.timeout):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout):
                 raise
             except Exception as exc:
                 self.server.fail(urlsplit(self.path).path, exc)
                 self.reply({"error": "The live driver had an internal error. See its log.", "code": "internal"}, 500)
-        except (BrokenPipeError, ConnectionResetError, socket.timeout):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout):
             pass
 
     def do_GET(self):

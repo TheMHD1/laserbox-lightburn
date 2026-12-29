@@ -608,8 +608,10 @@ class SessionTest(Rig):
                 try:
                     while part := link.recv(4096):
                         data += part
-                except ConnectionResetError:
-                    pass
+                except (ConnectionResetError, ConnectionAbortedError):
+                    pass  # Platforms report a rejected socket differently.
+                finally:
+                    link.close()
                 self.assertNotIn(b"ok", data)
         self.assertIsNone(self.driver.thickness)
         self.assertEqual((self.fake.log, self.driver.busy), ([], False))
@@ -773,9 +775,15 @@ class SessionTest(Rig):
             self.assertIs(again.fast, False)
 
     def test_a_choice_that_cannot_be_saved_is_said(self):
-        self.driver.load_choices(Path("/nonexistent/driver-choices.json"))
-        self.send("$FAST=1\n")
-        self.until("could not be saved and is off after a restart.]\r\nok")
+        # A missing directory may be creatable, especially on Windows runners.
+        # Use a regular file as the parent to force the real save path to fail.
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory) / "file"
+            parent.write_bytes(b"unchanged")
+            self.driver.load_choices(parent / "driver-choices.json")
+            self.send("$FAST=1\n")
+            self.until("could not be saved and is off after a restart.]\r\nok")
+            self.assertEqual(parent.read_bytes(), b"unchanged")
         self.send("$FAST=2\n")
         self.until("error:3")
 
