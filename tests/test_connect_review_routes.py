@@ -12,7 +12,7 @@ from unittest.mock import patch
 from laserbox.connect import raster_proof, stock_review, virtual_frame
 from laserbox.connect.playback import Playback, RAPID_MM_MIN
 from laserbox.connect.receiver import PreviewStore
-from laserbox.connect.server import Workspace
+from laserbox.connect.server import Handler, Workspace
 from laserbox.connect.sheet import MARKS
 from laserbox.grid_camera import GridCamera
 from laserbox.motion_lab import job_sweep
@@ -84,6 +84,23 @@ class ReviewRoutes(unittest.TestCase):
         item = self.request("preview", program)
         self.assertEqual(item["errors"], [])
         return item["revision"]
+
+    def test_completed_reviews_release_analysis_lock_before_http_output(self):
+        original = Handler.headers_for
+        seen = []
+
+        def record(handler, *args, **kwargs):
+            seen.append((handler.path, handler.server.analysis_lock.locked()))
+            return original(handler, *args, **kwargs)
+
+        for route, (_, _, fields) in {**REVIEWS, "exposure": (None, None, {})}.items():
+            if route == "raster-proof" and Image is None:
+                continue
+            with self.subTest(route):
+                revision = self.preview(RASTER if route == "raster-proof" else TRIANGLE)
+                with patch.object(Handler, "headers_for", record):
+                    self.request(route, dict(fields, revision=revision))
+                self.assertEqual(seen.pop(), ("/api/" + route, False))
 
     def test_hull_playback_follows_the_diagonal_at_zero_and_returns_to_origin(self):
         revision = self.preview()

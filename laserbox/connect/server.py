@@ -377,61 +377,54 @@ class Handler(BaseHTTPRequestHandler):
                 if len(data)>131072:
                     raise ValueError("Use up to 24 saved sheet readings.")
                 return self.reply(review_sheets(app.device.grid,json.loads(data)))
-            if self.path in ("/api/frame","/api/sweep","/api/raster-proof","/api/stock-review"):
-                if len(data)>1024:
+            if self.path in ("/api/frame", "/api/sweep", "/api/raster-proof", "/api/stock-review", "/api/exposure"):
+                if len(data) > (100 if self.path == "/api/exposure" else 1024):
                     raise ValueError("Unexpected preview request.")
-                params=json.loads(data)
-                keys={"/api/frame":{"revision","kind"}, "/api/sweep":{"revision","acceleration","jerk"},
-                      "/api/raster-proof":{"revision"},"/api/stock-review":{"revision","observed","center"}}
-                if (not isinstance(params,dict) or set(params)!=keys[self.path]
+                params = json.loads(data)
+                keys = {"/api/frame": {"revision", "kind"}, "/api/sweep": {"revision", "acceleration", "jerk"},
+                        "/api/raster-proof": {"revision"}, "/api/stock-review": {"revision", "observed", "center"},
+                        "/api/exposure": {"revision"}}
+                if (not isinstance(params, dict) or set(params) != keys[self.path]
                         or type(params["revision"]) is not int):
                     raise ValueError("Choose a stored preview and check the inputs.")
-                item=app.preview.result(params["revision"])
+                revision = params["revision"]
+                item = app.preview.result(revision)
                 if not item:
                     raise ValueError("This preview has expired.")
-                def current_result(result):
-                    if item is not app.preview.result(params["revision"]):
-                        raise ValueError("This preview has expired.")
-                    return self.reply(result)
                 if not app.analysis_lock.acquire(blocking=False):
-                    return self.reply({"error":"Another local check is running."},409)
+                    return self.reply({"error": "Another local check is running."}, 409)
+                proof = None
                 try:
-                    if self.path=="/api/frame":
+                    if self.path == "/api/frame":
                         from .virtual_frame import outline
-                        return current_result(outline(item,params["kind"]))
-                    if self.path=="/api/stock-review":
+                        result = outline(item, params["kind"])
+                    elif self.path == "/api/stock-review":
                         from .stock_review import review_stock
-                        return current_result(review_stock(item,params["observed"],params["center"]))
-                    if self.path=="/api/sweep":
+                        result = review_stock(item, params["observed"], params["center"])
+                    elif self.path == "/api/sweep":
                         from laserbox.motion_lab.job_sweep import sweep
-                        return current_result(sweep(item,params["acceleration"],params["jerk"]))
-                    from io import BytesIO
-                    from .raster_proof import rasterize
-                    picture,meta=rasterize(item)
-                    with BytesIO() as encoded:
-                        picture.save(encoded,format="PNG")
-                        if app.preview.result(params["revision"]) is not item:
-                            raise ValueError("This preview has expired.")
-                        self.headers_for(200,"image/png",encoded.tell(),proof=dict(meta,revision=params["revision"]))
-                        self.wfile.write(encoded.getbuffer())
-                    return
+                        result = sweep(item, params["acceleration"], params["jerk"])
+                    elif self.path == "/api/exposure":
+                        from .exposure import review_exposure
+                        result = dict(review_exposure(item), revision=revision)
+                    else:
+                        from io import BytesIO
+                        from .raster_proof import rasterize
+                        picture, meta = rasterize(item)
+                        with BytesIO() as encoded:
+                            picture.save(encoded, format="PNG")
+                            result = encoded.getvalue()
+                        proof = dict(meta, revision=revision)
                 finally:
                     app.analysis_lock.release()
-            if self.path == "/api/exposure":
-                from .exposure import review_exposure
-                if len(data)>100:
-                    raise ValueError("Unexpected exposure request.")
-                params=json.loads(data)
-                if (not isinstance(params,dict) or set(params)!={"revision"} or
-                        type(params["revision"]) is not int):
-                    raise ValueError("Select a preview revision.")
-                if not app.analysis_lock.acquire(blocking=False):
-                    return self.reply({"error":"Another local check is running."},409)
-                try:
-                    result=review_exposure(app.preview.result(params["revision"]))
-                    return self.reply(dict(result,revision=params["revision"]))
-                finally:
-                    app.analysis_lock.release()
+                # A client may send its next check as soon as it reads the last
+                # response byte. No network writes belong inside the compute lock.
+                if app.preview.result(revision) is not item:
+                    raise ValueError("This preview has expired.")
+                if proof is not None:
+                    self.headers_for(200, "image/png", len(result), proof=proof)
+                    return self.wfile.write(result)
+                return self.reply(result)
             if self.path == "/api/sheet":
                 if len(data)>4096:
                     return self.reply({"error":"Invalid target measurements"},400)
