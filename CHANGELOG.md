@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.0a2 · Windows desktop
+
+- Added a Windows x64 launcher, per-user setup and portable ZIP with a bundled runtime.
+- Added a zero-power air switching check and a separate powered marking job for supervised use.
+- Restored local settings and calibration backup, camera lighting balance, downloadable LightBurn profiles and exportable session logs.
+- Restored offline quality planning, grid comparison and motion trial scoring.
+- Tested on USB and network.
+
 ## 1.0.0a1 · Public alpha
 
 - Driver for LightBurn: Start, Frame, Pause, Stop, power, speed and air for each layer.

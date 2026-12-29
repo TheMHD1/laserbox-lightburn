@@ -39,6 +39,8 @@ ROUTES = {
     "run_on": (8080, "/getpurifiercontinue"),
     "points": (8080, "/file?action=download&filename=points.json"),
     "camera": (8329, "/snap?stream=0"),
+    **{"backup/" + name: (8080, "/file?action=download&filename=" + name)
+       for name in ("laser_calibration.txt", "global_calib.json", "otherSetting.json", "cam_calibration.zip")},
 }
 
 
@@ -195,7 +197,7 @@ class Transport:
         if name != interface:
             raise Offline("The connection to the Laserbox changed during a request.")
         data = request(device, port, "GET", route, source=host, timeout=3.5,
-                       limit=12 * 1024 * 1024 if key == "camera" else 128 * 1024)
+                       limit=12 * 1024 * 1024 if key in ("camera", "backup/cam_calibration.zip") else 128 * 1024)
         if not data:
             raise Offline("The Laserbox sent an empty answer.")
         return data

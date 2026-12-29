@@ -192,7 +192,20 @@ function showComparison(p){
     for(const w of r.warnings)scan.append(el("p",w));
   }
 }
+function showObservation(info){
+  if(!info || session?.session==="network")return;
+  $("recording").hidden=false;
+  const running=info.state==="running", empty=info.state==="empty";
+  $("record-status").textContent=empty?"No session recorded.":(running?"Recording":"Finished")+
+    " · "+info.rows+" entries · "+info.seconds+" s · "+info.warnings+" warnings · "+info.interruptions+" interruptions";
+  for(const b of document.querySelectorAll("[data-record]")){
+    const command=b.dataset.record;
+    b.disabled=command==="begin"?!empty:["finish","mark"].includes(command)?!running:running||empty;
+  }
+}
+
 function showStatus(s) {
+  showObservation(s.observation);
   if(s.instance && session.instance && s.instance!==session.instance){
     location.reload();
     return;
@@ -265,7 +278,7 @@ function showStatus(s) {
     cover("Checking the camera","Waiting for a new frame after a state change.");
     if(check) endCheck();
     frozen=false; $("freeze").textContent="Freeze";
-    $("flat").disabled=$("thickness").disabled=false;
+    $("flat").disabled=$("thickness").disabled=$("level").disabled=false;
     resetLayout();
     if (view==="camera") startCamera();
     else { lastImage=null; ctx.clearRect(0,0,2592,1944); }
@@ -306,7 +319,8 @@ let center=[245,145];
 function flatSource(){
   const n=$("thickness").valueAsNumber;
   if(!Number.isFinite(n)||n<0||n>21||!$("thickness").validity.valid) return null;
-  return session.camera.replace("snapshot.jpg","editor/"+Math.round(10*n)+"/snapshot.jpg");
+  const variant=$("level").checked?"editor-balanced/":"editor/";
+  return session.camera.replace("snapshot.jpg",variant+Math.round(10*n)+"/snapshot.jpg");
 }
 function resetLayout(){
   lab.abandonCut();
@@ -756,6 +770,37 @@ async function init(){
     for(const id of ["mesh","flat","overlay","copy","copy2","mjpeg"]) $(id).disabled=true;
     $("grid-pos").textContent="Camera grid unavailable. Run setup again to refresh calibration.";
   }
+  if(session.session!=="network"){
+    for(const button of document.querySelectorAll("[data-record]")){
+      button.onclick=async()=>{
+        const command=button.dataset.record;
+        if(command==="clear"&&!confirm("Discard the recorded session?"))return;
+        try{
+          const data=await query("/api/observation",JSON.stringify(command));
+          if(command==="export")saveJson("Laserbox-session.json",data);
+          else showObservation(data);
+        }catch(error){announce(error.message);}
+      };
+    }
+    $("device-files").hidden=!!session.simulated;
+    $("level-option").hidden=!session.backup?.lighting;
+    if(session.backup?.available){
+      const button=$("lv-backup"), note=$("lv-backup-note");
+      $("backup-tools").hidden=false;
+      note.textContent=session.backup.saved.length?"Last local backup: "+session.backup.saved[0]:"Saved locally only. No restore or firmware writes.";
+      button.onclick=async()=>{
+        button.disabled=true;
+        note.textContent="Reading settings and calibration. Leave the machine idle.";
+        try{
+          const saved=await query("/api/live/backup","",100000);
+          note.textContent="Saved "+saved.saved+" files in backups/"+saved.name+"."+
+            (saved.missing.length?" Unavailable: "+saved.missing.join(", ")+".":"");
+          if(saved.lighting)$("level-option").hidden=false;
+        }catch(error){note.textContent=error.message;}
+        finally{button.disabled=false;}
+      };
+    }
+  }
   if(session.simulated){
     document.querySelector('[data-view="live"]').textContent="Simulated laser";
     $("pair").disabled=$("more-lb").disabled=$("design").disabled=true;
@@ -799,6 +844,7 @@ async function init(){
     startCamera();
   }
   $("flat").onchange=changeView;
+  $("level").onchange=changeView;
   $("thickness").oninput=()=>{
     const wasVisible=$("overlay").checked;
     changeView();
@@ -826,7 +872,7 @@ async function init(){
       cover("Checking the camera","Waiting for a fresh frame.");startCamera();return;
     }
     frozen=!frozen; $("freeze").textContent=frozen?"Resume":"Freeze";
-    $("flat").disabled=$("thickness").disabled=frozen;
+    $("flat").disabled=$("thickness").disabled=$("level").disabled=frozen;
     if(!frozen){resetLayout();cover("Checking the camera","Waiting for a fresh frame.");}
     layoutHint();
     if (frozen) { ++frameSeq; clearTimeout(refreshTimer); $("camera-state").textContent="Frozen · received "+new Date(frameStamp).toLocaleTimeString(); }

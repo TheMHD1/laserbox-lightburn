@@ -12,6 +12,7 @@ import sys
 import threading
 from urllib.parse import parse_qs, urlsplit
 
+from . import backup
 from .artwork import artwork_svg
 from .controls import play_action
 from .cameras import CameraFeeds
@@ -19,6 +20,7 @@ from .companion import Companion
 from .device import Device, Offline, OwnPort, Transport, simulator
 from .link import Finder
 from .events import EventJournal, observe
+from .observation import Observation
 from .sheet import assess
 from .receiver import Receiver, PreviewStore
 from ..camera import CameraError
@@ -100,11 +102,13 @@ class Workspace(OwnPort, ThreadingHTTPServer):
         self.support = support
         self.live = live
         self.analysis_lock = threading.Lock()
+        self.backup_lock = threading.Lock()
         self.instance = secrets.token_hex(8)
         self.camera_path = "/feed/" + camera_key
         self.session = secrets.token_hex(20)
         self.stopping = threading.Event()
-        self.journal = EventJournal(player=preview.player)
+        self.observation = Observation()
+        self.journal = EventJournal(player=preview.player, observation=self.observation)
         self.preview.journal = self.journal
         self.cameras = CameraFeeds(device, support, journal=self.journal, thickness=self.thickness_now)
         super().__init__(("127.0.0.1", port), Handler)
@@ -178,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def live_get(self, path, url):
         app, query = self.server, "?" + url.query if url.query else ""
+        if path == "/backup" and not query:
+            return self.reply(backup.summary(app))
         if path == "/materials":
             return self.reply(materials())
         if path == "/state":
@@ -215,6 +221,18 @@ class Handler(BaseHTTPRequestHandler):
     def live_post(self, path, url, data):
         app = self.server
         again = LIVE_JOB.fullmatch(path)
+        if path == "/backup":
+            if data or url.query:
+                raise ValueError("A backup takes no parameters.")
+            if not app.backup_lock.acquire(blocking=False):
+                return self.reply({"error": "A backup is already running."}, 409)
+            try:
+                saved = backup.save(app)
+            except (OSError, Offline) as exc:
+                raise ValueError("The backup could not be completed. Check the connection and local storage.") from exc
+            finally:
+                app.backup_lock.release()
+            return self.reply(saved)
         if path == "/action":
             body = json.loads(data)
             if not isinstance(body, dict) or body.get("action") not in LIVE_ACTIONS:
@@ -237,6 +255,10 @@ class Handler(BaseHTTPRequestHandler):
         app = self.server
         url = urlsplit(self.path)
         path = url.path
+        if path in ("/device-live.lbdev", "/device-preview.lbdev"):
+            from ..lightburn_profile import file_text, device, preview_device
+            template = preview_device if path == "/device-preview.lbdev" else device
+            return self.reply(file_text(template).encode(), kind="application/octet-stream")
         if path in FILES:
             file, kind = FILES[path]
             return self.reply((WEB / file).read_bytes(), kind=kind)
@@ -251,9 +273,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/session":
             return self.reply({"session": app.session, "instance": app.instance,
                                "simulated": simulator() is not None, "has_grid": app.device.grid is not None,
+                               "backup": backup.summary(app),
                                "camera": app.url + app.camera_path + "/snapshot.jpg"})
         if path == "/api/status":
-            return self.reply({"instance": app.instance, "device": app.device.status(), "preview": app.preview.snapshot(),
+            sample = app.device.status()
+            app.observation.status(sample)
+            return self.reply({"instance": app.instance, "device": sample, "preview": app.preview.snapshot(),
+                               "observation": app.observation.summary(),
                                "playback":app.preview.player.snapshot(),
                                "stream": app.journal.snapshot(), "camera": app.cameras.snapshot()})
         if path == "/api/playback":
@@ -329,6 +355,18 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/api/live/"):
                 url = urlsplit(self.path)
                 return self.live_post(url.path[9:], url, data)
+            if self.path == "/api/observation":
+                if len(data) > 100:
+                    raise ValueError("Unexpected log action.")
+                action = json.loads(data)
+                if action not in ("begin", "mark", "finish", "export", "clear"):
+                    raise ValueError("Unknown log action.")
+                result = app.observation.change(action)
+                if action == "export":
+                    from .lifecycle_audit import audit_lifecycle
+                    from .run_review import review_log
+                    return self.reply({"log": result, "report": review_log(result), "audit": audit_lifecycle(result)})
+                return self.reply(result)
             if self.path.startswith("/api/shop/"):
                 work = shop_routes().get(self.path[10:])
                 if work is None:

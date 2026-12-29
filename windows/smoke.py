@@ -61,6 +61,12 @@ def demo(program, env, examples):
         assert len(local("/api/shop")["scripts"]) >= 7
         assert local("/api/live/materials")["materials"]
         state_when(lambda s: s["machine"].get("online") is True and s["machine"].get("state") == "P_IDLE")
+        backup = local("/api/live/backup", body=b"", token=token)
+        assert backup["saved"] >= 2 and backup["name"].startswith("machine-")
+        assert local("/api/live/backup")["saved"] == [backup["name"]]
+        local("/api/observation", body=b'"begin"', token=token)
+        local("/api/status")
+        local("/api/observation", body=b'"mark"', token=token)
         for name, power in [("01-Motion-and-Air-ZERO-POWER.gcode", 0), ("02-POWERED-10pct-8mms.gcode", 10)]:
             # Never address a machine. Abort unless both the isolated demo
             # session and the local child process are still present.
@@ -75,6 +81,13 @@ def demo(program, env, examples):
             local("/api/live/action", body=b'{"action":"stop"}', token=token)
             state_when(lambda s: not s.get("job"))
             print("Simulator accepted and cancelled", name)
+            local("/api/status")
+        local("/api/observation", body=b'"finish"', token=token)
+        exported = local("/api/observation", body=b'"export"', token=token)
+        assert exported["audit"]["outcome"] == "review"
+        assert exported["log"]["summary"]["status_samples"] >= 3
+        assert b"Laserbox LIVE" in local("/device-live.lbdev")
+        print("Simulator backup, status recording and profile download verified.")
     finally:
         try:
             out, err = process.communicate(input=b"end\n", timeout=28)
@@ -132,6 +145,12 @@ def main():
             note.write_text("owner data")
         finally:
             run([installed / "unins000.exe", *flags], env, timeout=90)
+        # Inno's secondary cleanup process can still hold _unins-done.tmp
+        # after unins000.exe returns successfully.
+        deadline = time.monotonic() + 45
+        while any(tmp.glob("is-*-uninstall.tmp")) and time.monotonic() < deadline:
+            time.sleep(.25)
+        assert not list(tmp.glob("is-*-uninstall.tmp")), "Inno cleanup did not finish"
         assert not (installed / (APP + ".exe")).exists()
         assert note.read_text() == "owner data"
         print("Installer and uninstall preserve user data.")

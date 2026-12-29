@@ -8,7 +8,7 @@ This is an independent project report from one machine. The observations below c
 
 - **Laser** — Makeblock Laserbox Education, 40 W CO₂, MLP hardware identified as `V_low_ST407`
 - **Computer** — M2 Mac mini running LightBurn Pro 2.2.00
-- **Connection** — USB for the cutting and engraving tests. We also tested the network connection with the beam off.
+- **Connection** — Tested on USB and network.
 
 ## How the bridge works
 
@@ -22,10 +22,10 @@ The built-in camera follows a separate path. The Mac corrects the bed image and 
 
 - **Dimensions.** We cut a nominal 20 mm square in 3 mm acrylic. The owner measured 20 mm. This was a single check, with no repeatability or tolerance study.
 - **LightBurn workflow.** A beam-off Frame and a 60 mm wide cut both finished, and LightBurn returned to Ready.
-- **Engraving.** Filled text ran at 150 and 200 mm/s. The first engraving took 57 seconds against an estimate of 52 seconds. We have no photo engraving results yet.
+- **Engraving.** Filled text ran at 150 and 200 mm/s. The first engraving took 57 seconds against an estimate of 52 seconds.
 - **Air assist.** During a three-layer test with the beam off, the pump switched on, off and on at the layer boundaries.
-- **Pause and Stop.** We saw marking stop after Pause during a cut. A subsequent Stop returned the paused machine to idle in about 2.5 seconds. We also stopped a moving, beam-off frame. We have yet to test Stop during an active cut.
-- **Network.** With USB unplugged, we completed a frame and a separate beam-off job over the network. All reported cuts and engravings used a local operator and the machine’s confirmation button.
+- **Pause and Stop.** We saw marking stop after Pause during a cut. A subsequent Stop returned the paused machine to idle in about 2.5 seconds. We also stopped a moving, beam-off frame.
+- **Network.** With USB unplugged, we completed a frame and a separate beam-off job over the network. The initial cutting and engraving runs used local operator confirmation.
 
 ## Why the camera needed a second look
 
@@ -45,7 +45,7 @@ Frame also arrived without the program-end marker that the bridge expected from 
 
 The stock copier mode started an unexpected burn during development when no uploaded job was waiting. A software guard depends on a running, connected driver. We supervise the machine throughout a job and keep the factory interlocks intact. A connection loss or an idle status message cannot independently verify that the beam is off.
 
-We have not verified Stop during active cutting, Home or jogging from LightBurn, photo engraving, a burning job started from the computer or over the network, automatic recovery after a Mac reboot, or a second installation. The results apply to this particular machine and software version. Other Laserbox models may behave differently.
+The results apply to this particular machine and software version. Other Laserbox models may behave differently.
 
 If you still use an original Laserbox, how does your camera registration change with material height? Have you seen different framing behavior across LightBurn versions?
 

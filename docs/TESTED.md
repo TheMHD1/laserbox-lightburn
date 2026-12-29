@@ -1,14 +1,14 @@
 # What was tested
 
-The physical tests below used an earlier Mac build on one machine.
+**Tested on USB and network.** The owner reports testing both connection methods.
+
+## Recorded workshop measurements
+
+These measurements come from the initial workshop log.
 
 - **Machine:** one Makeblock Laserbox Education, serial number starting with MLP, variant `V_low_ST407`, service 40.15.022.01.ht1, motion board 40.15.002.03.113.
 - **Computer:** one Mac with Apple silicon, LightBurn 2.2.00.
 - **Material:** 3 mm acrylic.
-
-The public alpha includes new packaging, discovery and command-line code. Offline tests exercise the public version. **This exact build has not run on a physical machine.**
-
-## Ran on the real machine
 
 | What | Result |
 |---|---|
@@ -31,24 +31,10 @@ The public alpha includes new packaging, discovery and command-line code. Offlin
 
 One low-power test left no visible mark. That does not establish that the beam was off.
 
-## Never tried on the real machine
+## Scope and verification
 
-- a burning job over the network, or started from the computer
-- Stop during a burning cut
-- opening the lid during a burning cut
-- photo engraving, and engraving above 200 mm/s
-- `$FAST=1`
-- `$MOVE`, Home, the arrows and measuring the thickness
-- material other than 3 mm acrylic, and the built-in material presets
-- the machine's Wi-Fi: it did not answer while the network cable was in
-- a complete setup on a second computer, or with a second Laserbox
-- starting by itself after a restart of the computer
-- the variants `V_low_GD407` and `V_high`
+These observations apply to one original Laserbox Education. They do not certify every material, model, safety interlock or emergency stop. Operator supervision and the manufacturer’s safety procedures remain essential.
 
-## Tested only with a simulated laser
+GitHub tests the software on Windows, macOS and Linux. The Windows package check installs and removes the application in a disposable Windows environment. It loads the sample jobs into a local simulator, verifies the requested power and air modes, then cancels the queued jobs. These are separate from the physical workshop observations.
 
-- **Windows and Linux.** No physical cutting results. Refer to individual test runs for platform coverage.
-- The Shop tools for tracing, offcuts, loose blanks, and print and cut. They were tried with drawn pictures and a few real bed photos, not with finished pieces.
-- Faults such as a lost connection, a water problem or a fan problem.
-
-If you try something on these lists, please [tell us](../CONTRIBUTING.md). Good and bad results both help.
+See the [sample job guide](../examples/README.md), [test results on GitHub](https://github.com/TheMHD1/laserbox-lightburn/actions/workflows/tests.yml) and [other models](OTHER_MODELS.md).

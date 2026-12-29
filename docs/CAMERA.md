@@ -4,6 +4,8 @@ You can see the bed inside LightBurn and place your design on the picture. Two s
 
 The camera needs the grid that `laserbox setup` reads from your machine. If the machine did not give one, the driver works, but the camera pictures do not.
 
+On Windows, choose **Camera files** in the desktop launcher for 3 mm templates. For other reference heights use `laserbox.cmd lightburn camera --height 5` with your measured value.
+
 ## 1. Connect it to LightBurn
 
 LightBurn's own camera wizard does not fit, because our picture is already flat. A ready-made calibration takes its place.
@@ -59,3 +61,7 @@ Do it again when the camera, lid or bed was moved, for another Laserbox, and for
 - Clear, black and shiny material is hard to see.
 
 How the picture is made: [knowledge/camera.md](knowledge/camera.md).
+
+## Optional lighting balance
+
+**Back up settings and calibration** on the local dashboard with the machine idle. If the paired camera supplies a valid white reference, **Balance lighting** becomes available under **Camera → Stock view**. This affects the image and its corrected URL. It does not change laser power or machine firmware. Recheck alignment when switching material or height.

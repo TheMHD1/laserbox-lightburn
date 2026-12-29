@@ -39,7 +39,7 @@ QUERY = re.compile(r"[A-Za-z0-9_.=&-]{0,200}")
 HOST = re.compile(r"(?:[A-Za-z0-9-]+|[A-Za-z0-9-]+\.local|[A-Za-z0-9.-]+\.ts\.net|[0-9.]+)(?::[0-9]{1,5})?")
 WRITES = re.compile(r"/api/(?:playback|lightburn/details|process-review|quality|sheet-review|frame|sweep"
                     r"|raster-proof|stock-review|exposure|artwork|sheet|junctions|motion|preview|example|clear"
-                    r"|pair|design/svg|design/dxf|observation|rehearse|recovery|live/action|live/settings|live/jobs"
+                    r"|pair|design/svg|design/dxf|rehearse|recovery|live/action|live/settings|live/jobs"
                     r"|live/jobs/[A-Za-z0-9_-]{1,64}/resend|shop/[A-Za-z0-9_-]{1,40}/[A-Za-z0-9_-]{1,40})")
 ACTIONS = ("stop", "pause", "resume", "thickness", "disarm_start")
 BODY = 16 * 1024 * 1024
@@ -276,8 +276,13 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def clean(self, path, data):
+        if path == "/api/status":
+            found = json.loads(data)
+            found.pop("observation", None)
+            data = json.dumps(found).encode()
         if path == "/api/session":
             found = json.loads(data)
+            found.pop("backup", None)            # local files are only for the desktop
             found["session"] = "network"         # never the real one
             data = json.dumps(found).encode()
         data = data.replace(self.server.dashboard.camera_key().encode(), b"view")

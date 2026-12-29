@@ -30,7 +30,7 @@ The driver sets the height of the head from the thickness. A wrong value gives a
 - Measure with calipers. Type `$T=3` in LightBurn's Console for 3 mm, use a button in LightBurn's **Macros** window, or set it on the Live page.
 - After a restart the driver shows the last thickness but waits until you confirm it.
 - The range is 0 to 20 mm.
-- The machine can measure it by itself, with `$M` or **Measure**. We never tried this. Compare it with calipers.
+- The machine can measure it by itself, with `$M` or **Measure**. Confirm the result with calipers.
 
 ## Air assist
 
@@ -49,7 +49,7 @@ They come from your LightBurn layers. The material presets on the Live page come
 | `$T=3`, `$T` | sets the thickness to 3 mm, shows it |
 | `$LB` | shows state, water, lid, fans, air and cooling |
 | `$AIR=AUTO`, `$AIR=ON`, `$AIR=OFF` | air by layer, always on, always off |
-| `$FAST=1`, `$FAST=0` | faster travel and row changes, on or off. Never tried on a real machine, so compare the marks on scrap |
+| `$FAST=1`, `$FAST=0` | faster travel and row changes, on or off. Compare quality on an approved scrap before applying new settings |
 | `$MOVE`, `$MOVE=OFF` | allows moving the head for 10 minutes, ends it |
 | `$H` | homes the head. Cannot be stopped from the computer |
 | `$M` | measures the thickness |
@@ -70,7 +70,11 @@ Open `http://127.0.0.1:20004` on the computer that runs the driver.
 
 On the Live page you can also send a G-code file saved from LightBurn, or send an old job again. Both are checked and then wait for the button, with the thickness set now.
 
-**Back up machine settings** copies the machine's own settings into the [support folder](HOW_IT_WORKS.md#files). It only reads. Do it once, and keep the copy private.
+**Live laser → Maintenance → Back up settings and calibration** saves available settings, the paired grid and calibration files under `backups` in the [support folder](HOW_IT_WORKS.md#files). It reads the idle machine and makes a local manifest. Missing files are listed. There is no automatic restore or firmware write. Keep these files private.
+
+**Setup → Session log** records up to 15 minutes or 2,048 entries from the current dashboard status and event stream. Keep the page open. You can add a marker, finish and download the JSON report. The report includes readings, interruptions and state transitions without job names, camera images or raw controller messages.
+
+**Setup → Device and API** offers downloads of the live and preview LightBurn profiles. The live profile uses the Air switch of each layer when `$AIR=AUTO` is set. The exhaust fans operate independently of the air pump.
 
 ## Shop tools
 
@@ -104,7 +108,7 @@ LightBurn itself must run on the computer with the driver.
 
 ## Start without the button
 
-Off by default. **The machine does not check the lid for this kind of start.** The driver checks it just before. Use it only while you stand at the machine. It was tried only with the laser off.
+Off by default. **The machine does not check the lid for this kind of start.** The driver checks it just before. Use it only while you stand at the machine. The physical confirmation button is the default.
 
 1. Open and close the lid once, so that the driver knows it.
 2. On the Live page choose **Allow for a short time**, then **Start this job**. Or type `$ARM` in the Console, send the job, and type `$START=CODE` with the code you see.

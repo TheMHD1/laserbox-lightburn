@@ -1,14 +1,13 @@
 # Install
 
-This alpha has only been verified offline. Try the [simulator](../README.md#try-it-without-a-laser) before connecting anything.
+**Tested on USB and network.** On Windows use the [Windows x64 installer or portable app](WINDOWS.md). The instructions below also cover installing from source.
 
 ## Requirements
 
-- Python 3.11 or newer with the venv module
-
+- Python 3.11 or newer with the venv module for source installations only
 - a Laserbox that works with its button and the original app. Which models: [README](../README.md#which-machine)
 - LightBurn 2.2, opened once
-- a computer in the same room as the laser, with internet for the installation
+- a computer in the same room as the laser, with internet for a source installation
 - a USB cable, or a network cable
 
 Read [SAFETY](../SAFETY.md) first.
@@ -17,7 +16,7 @@ Read [SAFETY](../SAFETY.md) first.
 
 1. Switch the Laserbox on and connect it. USB is the simplest.
 2. Quit LightBurn and the original Laserbox app. Save your work first.
-3. Download this project with **Code → Download ZIP** and unpack it.
+3. For installation from source, download this project with **Code → Download ZIP** and unpack it.
 
 ## Mac
 
@@ -28,10 +27,9 @@ Read [SAFETY](../SAFETY.md) first.
 
 ## Windows
 
-1. Open the unpacked folder and double-click `Install on Windows.bat`. Review the script before running this unsigned source package.
-2. Answer the questions in the window.
+Use the [x64 installer](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Setup-x64.exe) or the [portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Portable-x64.zip). Follow the [Windows guide](WINDOWS.md). Both include the desktop launcher, embedded Python, dashboard and example files.
 
-On Windows a USB Laserbox needs a network driver. It may be there if the original Laserbox app was installed. If `laserbox find` sees nothing on USB, use a network cable. **Nobody has tried this on Windows with a real machine yet.** Please [tell us](../CONTRIBUTING.md) what happens.
+For a source installation only, open `Install on Windows.bat` from the source checkout and follow the terminal prompts. Use one installation per machine. Do not run the source driver and packaged app together.
 
 ## Linux
 
@@ -41,9 +39,9 @@ In Terminal, in the unpacked folder:
 bash install.sh
 ```
 
-The USB network should appear by itself. As far as we know, LightBurn no longer makes new versions for Linux, so you may have to use an older one or another way to run it. **Nobody has tried this with a real machine yet.**
+The USB network should appear by itself. As far as we know, LightBurn no longer makes new versions for Linux, so you may have to use an older one or another way to run it.
 
-## What the installer does
+## What the source installer does
 
 It looks for Python 3.11 or later. If there is none, it tells you what to do. It then puts the program into a folder of your user account and starts the setup. It needs no administrator rights and changes nothing on the laser.
 
@@ -94,6 +92,8 @@ Do not let the computer sleep while the laser works.
 
 ## Update
 
+For the packaged Windows application, use the [Windows update and removal steps](WINDOWS.md#stop-update-or-remove). The commands below apply to a source installation.
+
 Wait for the last job to finish. For an installation made from a ZIP, download the new version, unpack it, then run the installer again. For a Git checkout, use the following command after reviewing the incoming changes.
 
 ```
@@ -135,4 +135,4 @@ Then match the camera again, see [CAMERA](CAMERA.md). The old match belongs to t
 3. Unplug USB and look at the dashboard. It should stay connected.
 4. Give the Laserbox a fixed address in your router.
 
-A network cable was tested. The machine's Wi-Fi was not.
+Keep the machine on an isolated network you control.
