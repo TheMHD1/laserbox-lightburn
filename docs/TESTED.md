@@ -41,9 +41,11 @@ One low-power test left no visible mark. That does not establish that the beam w
 
 In the 41-minute job, the cuts were in place until a fast sideways move of 283 mm. After it, every cut was about 1.4 mm off in X. The head most likely lost steps: `$FAST=1` moves between cuts at up to 250 mm/s instead of 133, and speeds up harder in X. The laser did not report a fault.
 
-A second job with `$FAST=1` made the same move without slipping, so a dirty rail or a loose belt may have helped. The full job has not been repeated with `$FAST=0` yet.
+**With fast off:** the owner tested again and reports a good result.
 
-**A separate problem in the same job:** one label was almost blank and another only partly engraved, at 17 % power. Both were complete in the job file. We do not know the cause yet. Check the engraving before you cut.
+**It may be this machine.** A second job with `$FAST=1` made the same move without slipping, so a dirty rail or a loose belt on our Laserbox may be the reason. Fast mode might work on yours. If you try it, use scrap and check that a second pass lands exactly on the first.
+
+**A separate problem in the same job:** one label was almost blank and another only partly engraved, at 17 % power. Both were complete in the job file. We do not know the cause. Check the engraving before you cut.
 
 ## Never tried on the real machine
 

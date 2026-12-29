@@ -5,7 +5,7 @@
 - **Windows app** with an installer and a portable ZIP. Python is included.
 - Two test jobs: motion and air with no laser power, and a small mark at 10 %.
 - Tested on USB and network, including a 41-minute job over the network.
-- `$FAST=1` shifted that job sideways. The Console now warns about it. Leave it off, as it is by default.
+- `$FAST=1` shifted that job sideways, possibly because of wear on our machine. The owner reports a good result with it off, which is the default. The Console now warns about it.
 - Stop is handled correctly when it arrives while a start from the computer is still being confirmed.
 - Smaller than alpha 2: planning and reporting tools that were not needed to run the laser are gone.
 

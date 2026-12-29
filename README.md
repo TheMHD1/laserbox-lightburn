@@ -13,7 +13,7 @@ Run the original **40 W CO₂ Laserbox Education** straight from LightBurn. Fram
 **Tested on USB and network** with one Laserbox Education (MLP, `V_low_ST407`) and LightBurn 2.2 on a Mac. A 41-minute engraving and cutting job ran from start to end over the network, with the Mac on Wi-Fi and the laser on its network cable.
 
 > [!IMPORTANT]
-> **Leave `$FAST` off.** It is off by default. With `$FAST=1`, the head slipped about 1.4 mm sideways partway through that job. [What happened](docs/TESTED.md#fast1-shifted-a-job)
+> **Leave `$FAST` off.** It is off by default. With `$FAST=1`, the head slipped about 1.4 mm sideways partway through that job. The owner repeated the test with fast off and reports a good result. The slip may come from wear on this one machine, so yours may behave differently. [What happened](docs/TESTED.md#fast1-shifted-a-job)
 
 The Windows app is new. Its installer, launcher and job handling are tested with the simulator, not yet with a real laser. [Everything that was tested, and what was not](docs/TESTED.md)
 
