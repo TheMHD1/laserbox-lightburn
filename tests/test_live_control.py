@@ -206,6 +206,9 @@ class ControlTest(unittest.TestCase):
         self.until(lambda: self.driver.motion.position().known)
         self.assertEqual(self.act("jog", dx=5, dy=7)[0], 200)
         self.until(lambda: self.fake.commands[-1].startswith("G0X-5.000Y-7.000S0"))
+        # The fake records the request before sending its HTTP response. The
+        # driver publishes the new target only after it accepts that response.
+        self.until(lambda: self.driver.motion.position().x == 5, "jog acknowledgement")
         self.assertEqual(self.controller.state()["head"], {"x": 5, "y": 7, "moving": True, "allowed": True})
         self.monitor.data["lid"] = "open"
         self.assertIn("lid is open", self.act("jog", dx=5, dy=0)[1]["error"])
