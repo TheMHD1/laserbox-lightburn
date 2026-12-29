@@ -16,8 +16,6 @@ On Windows the programs are in `.venv\Scripts`.
 
 ## Where things are
 
-See [Windows packaging](../windows/README.md) for the desktop build and verification process.
-
 | Path | What |
 |---|---|
 | `laserbox/live.py` | the driver: LightBurn's connection, Stop, Pause, copier guard |
@@ -37,7 +35,7 @@ See [Windows packaging](../windows/README.md) for the desktop build and verifica
 ## Rules
 
 - Standard library only, plus Pillow for pictures.
-- Represent missing readings explicitly. Refuse a job when the machine state is unknown. An unknown lid reading warns during normal upload and blocks attended computer start.
+- **Unknown is `null`, never a guess.** If the lid or the state is not known, refuse.
 - Say "stopped" or "started" only when the machine shows it. Its "ok" means only "received".
 - One sentence for the owner in each message: what is wrong, and what to do next.
 - Tests use loopback only. Each test file should take less than 20 seconds.
@@ -119,12 +117,3 @@ Run them with `python3 -m laserbox.tools.NAME --help`:
 - `make_material_library`: writes the material presets again
 
 They write files. None of them talks to the laser.
-
-## Offline measurements and planning
-
-Use `python -m laserbox.tools.NAME --help` from a source checkout. The Windows bundle includes the same tools under `runtime\python.exe -I -m laserbox.tools.NAME`.
-
-- `validate_points` and `score_points` check the shape of the grid and compare corresponding camera points.
-- `plan_job` builds a profile-bound offline plan from G-code.
-- `motion_curve` models motion from rest to rest. `motion_tuning_optimizer` ranks candidate curves against recorded trial measurements. The latter accepts hypothetical PID coefficients for analysis. It does not read or change controller gains.
-- The dashboard can export a bounded session log with an aggregate review and lifecycle audit. The report captures software observations and gaps, with no independent measurement of beam or head position.

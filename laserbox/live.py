@@ -491,7 +491,8 @@ class Driver:
                                    " This could not be saved. Check it after a restart.")
 
     def fast_text(self):
-        return ("Fast options are ON. Marks may look different or shift. Compare with a job sent with $FAST=0."
+        return ("Fast options are ON. On a tested machine the head slipped sideways in a long job and ruined it. "
+                "Use $FAST=0 for real work."
                 if self.fast else "Fast options are OFF. $FAST=1 switches them on.")
 
     def air_text(self):

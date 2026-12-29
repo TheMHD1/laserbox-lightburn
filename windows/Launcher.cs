@@ -15,7 +15,7 @@ using Data = System.Collections.Generic.Dictionary<string, object>;
 [assembly: AssemblyTitle("Laserbox for LightBurn")]
 [assembly: AssemblyProduct("Laserbox for LightBurn")]
 [assembly: AssemblyVersion("1.0.0.2")]
-[assembly: AssemblyInformationalVersion("1.0.0-alpha.2")]
+[assembly: AssemblyInformationalVersion("1.0.0-alpha.3")]
 
 class Launcher : Form {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;

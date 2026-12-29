@@ -11,10 +11,9 @@ from unittest.mock import Mock
 import pytest
 
 from laserbox import binding, cli, desktop, lightburn_profile, paths
-from laserbox.connect import backup, device, link
+from laserbox.connect import device, link
 from laserbox.fake import Fake
 from laserbox.live_job import convert, laser_off
-from laserbox.viewer import READS, WRITES
 from tests.test_live import Rig
 from tests.test_live_job import job_strokes, moves, source_strokes
 
@@ -120,71 +119,8 @@ def fake_app():
     return SimpleNamespace(device=dev, support=paths.support(), live=live, cameras=Mock())
 
 
-def test_local_snapshot_is_read_only_and_omits_missing_files(isolated):
-    with cli.simulation() as fake:
-        app = fake_app()
-        result = backup.save(app)
-        folder = app.support / "backups" / result["name"]
-        manifest = json.loads((folder / "manifest.json").read_bytes())
-        assert manifest["read_only"]
-        assert manifest["files"]["points.json"]["sha256"] == hashlib.sha256(fake.points).hexdigest()
-        assert "cam_calibration.zip" in result["missing"]
-        assert backup.summary(app)["saved"] == [result["name"]]
-        assert not fake.jobs and not fake.log
-        assert not result["lighting"]
-        app.live.json.return_value = 200, {"job": {"phase": "waiting"}, "head": {"moving": False}}
-        with pytest.raises(ValueError, match="finish"):
-            backup.save(app)
-        app.live.json.return_value = 200, {"job": None, "head": {"moving": False}}
-        fake.serial = "MLP-test-mismatch"
-        with pytest.raises(ValueError):
-            backup.save(app)
-        assert backup.summary(app)["saved"] == [result["name"]]
-
-
-def test_local_backup_and_logging_never_pass_the_network_gateway():
-    for url in ("/api/live/backup", "/api/observation", "/device-live.lbdev", "/device-preview.lbdev"):
-        assert not READS.fullmatch(url)
-        assert not WRITES.fullmatch(url)
-
-
 def test_desktop_rejects_update_while_running(isolated, monkeypatch):
     monkeypatch.setattr(desktop.runner, "running", lambda: {"active": True})
     for name in ("install-check", "unregister", "find"):
         with pytest.raises(ValueError):
             desktop.handle(name, {})
-
-
-def test_camera_reference_backup_uses_only_the_paired_calibration(isolated):
-    from PIL import Image
-    from laserbox.connect.cameras import CameraFeeds
-    with cli.simulation() as fake:
-        app = fake_app()
-        reference = io.BytesIO()
-        Image.new("RGB", (2592, 1944), (128, 128, 128)).save(reference, "JPEG")
-        calibration = io.BytesIO()
-        with zipfile.ZipFile(calibration, "w") as archive:
-            archive.writestr("light.jpg", reference.getvalue())
-            archive.writestr("unused.txt", "not exported to lighting reference")
-        original = app.device.transport.read
-
-        def read(name, interface):
-            if name == "backup/cam_calibration.zip":
-                return calibration.getvalue()
-            return original(name, interface)
-
-        app.device.transport.read = read
-        result = backup.save(app)
-        assert result["lighting"] is True
-        assert backup.summary(app)["lighting"]
-        cache = CameraFeeds(app.device, app.support)
-        assert cache.field(30).size == (1960, 1160)
-        assert not fake.log and not fake.jobs
-        with zipfile.ZipFile(app.support / "reference/camera-white.zip") as archive:
-            with zipfile.ZipFile(io.BytesIO(archive.read("config/cam_calibration.zip"))) as inside:
-                assert inside.namelist() == ["light.jpg"]
-
-
-def test_uncalibrated_camera_does_not_publish_a_reference(isolated):
-    assert not backup._white_reference(isolated, {"cam_calibration.zip": b"not a camera archive"})
-    assert not (isolated / "reference/camera-white.zip").exists()

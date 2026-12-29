@@ -1,12 +1,13 @@
 # Changes
 
-## 1.0.0a2 · Windows desktop
+## 1.0.0a3 · Windows app
 
-- Added a Windows x64 launcher, per-user setup and portable ZIP with a bundled runtime.
-- Added a zero-power air switching check and a separate powered marking job for supervised use.
-- Restored local settings and calibration backup, camera lighting balance, downloadable LightBurn profiles and exportable session logs.
-- Restored offline quality planning, grid comparison and motion trial scoring.
-- Tested on USB and network.
+- **Windows app** with an installer and a portable ZIP. Python is included.
+- Two test jobs: motion and air with no laser power, and a small mark at 10 %.
+- Tested on USB and network, including a 41-minute job over the network.
+- `$FAST=1` shifted that job sideways. The Console now warns about it. Leave it off, as it is by default.
+- Stop is handled correctly when it arrives while a start from the computer is still being confirmed.
+- Smaller than alpha 2: planning and reporting tools that were not needed to run the laser are gone.
 
 ## 1.0.0a1 · Public alpha
 
@@ -18,4 +19,4 @@
 - `laserbox demo` with a simulated machine.
 - Untested models of the same family can be tried step by step, first with the laser off.
 
-An earlier Mac build ran on one real machine. This public alpha has been checked offline. See [What was tested](docs/TESTED.md).
+See [What was tested](docs/TESTED.md).

@@ -2,14 +2,14 @@
 
 Use LightBurn on the same PC as the driver. The installer and portable version support **Windows 10 and 11 x64** with .NET Framework 4.8. Both run under your Windows account with their own Python runtime.
 
-[Installer](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Setup-x64.exe) · [Portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/Laserbox-Portable-x64.zip) · [Checksums](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.2/SHA256SUMS.txt)
+[Installer](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.3/Laserbox-Setup-x64.exe) · [Portable ZIP](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.3/Laserbox-Portable-x64.zip) · [Checksums](https://github.com/TheMHD1/laserbox-lightburn/releases/download/v1.0.0-alpha.3/SHA256SUMS.txt)
 
 ## Choose a download
 
 - **Laserbox-Setup-x64.exe** installs for your account and adds a Start menu shortcut.
 - **Laserbox-Portable-x64.zip** runs from an extracted folder. Keep the entire folder together and open **Laserbox for LightBurn.exe**.
 
-Both include **the Laserbox driver**, launcher, live and preview LightBurn profiles, dashboard, camera and Shop tools, materials, simulator and test jobs. Install LightBurn separately. The project is an unsigned alpha. Download from the [project release](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.2) and compare your file with the published SHA-256 checksum.
+Both include **the Laserbox driver**, launcher, live and preview LightBurn profiles, dashboard, camera and Shop tools, materials, simulator and test jobs. Install LightBurn separately. The project is an unsigned alpha. Download from the [project release](https://github.com/TheMHD1/laserbox-lightburn/releases/tag/v1.0.0-alpha.3) and compare your file with the published SHA-256 checksum.
 
 ## Try the simulator
 
@@ -21,7 +21,7 @@ Read [Safety](../SAFETY.md), finish any work in progress and close other program
 
 - **USB** — Connect a USB data cable and leave the launcher’s IP field empty. Windows should show a USB network adapter in Device Manager.
 - **Ethernet** — Connect to a trusted, isolated network. Enter the Laserbox’s private IPv4 address from the router.
-- **Wi-Fi** — Connect the Laserbox and PC to the same trusted network. Enter the printer’s Wi-Fi address. If switching from Ethernet, disconnect the network cable while the machine is idle.
+- **Wi-Fi** — Connect the Laserbox and PC to the same trusted network. Enter the printer’s Wi-Fi address. The laser’s own Wi-Fi has not been tested yet, so prefer a cable. If switching from Ethernet, disconnect the network cable while the machine is idle.
 
 **USB driver details.** The included Laserbox driver handles jobs and status. Windows manages the USB network adapter separately. If Device Manager shows an unknown device, check the data cable and follow [Microsoft’s driver update instructions](https://support.microsoft.com/en-us/windows/update-drivers-through-device-manager-in-windows-ec62f46c-ff14-c91d-eead-d7126dc1f7b6). If it remains unrecognized, contact Makeblock for the correct adapter driver or use a network connection.
 
@@ -31,7 +31,7 @@ Read [Safety](../SAFETY.md), finish any work in progress and close other program
 2. In LightBurn, choose **Devices → Import**. Select **Laserbox-LIVE.lbdev** in the folder that opens. **Device profiles** reopens the folder and also exports the preview profile and material library.
 3. Select **Laserbox LIVE** and **Absolute Coords**. Keep the 490 × 290 mm bed, top-left origin and local TCP address. The driver handles the physical connection even when the printer is plugged in via USB.
 4. Choose **Start bridge** in the launcher. The [dashboard](http://127.0.0.1:20004/) opens in your browser. **Refresh** checks the driver state and **Open dashboard** reopens the page.
-5. Confirm the measured material thickness on **Live laser → Material**. Verify the machine state and job outline before confirming work at the laser.
+5. Leave `$FAST` off: it [shifted a long job](TESTED.md#fast1-shifted-a-job). Confirm the measured material thickness on **Live laser → Material**. Verify the machine state and job outline before confirming work at the laser.
 
 The live LightBurn device uses local TCP port 20005. **Laserbox-preview.lbdev** uses 20003 for local previews.
 

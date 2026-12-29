@@ -1,111 +1,139 @@
-# Install and connect the Laserbox driver
+# Install
 
-[Windows](WINDOWS.md) · [Mac](#mac) · [Linux](#linux) · [Simulator](#simulator-from-source) · [Update](#update) · [Remove](#remove)
+On Windows, use the [installer](WINDOWS.md). This page covers Mac, Linux and installing from source. Try the [simulator](../README.md#try-it-without-a-laser) before connecting anything.
 
-The driver runs on the same computer as LightBurn. It can reach the original Makeblock Laserbox Education by USB, wired Ethernet or Wi-Fi. All three connections use the same **Laserbox LIVE** profile.
+## Requirements
+
+- Python 3.11 or newer with the venv module
+- a Laserbox that works with its button and the original app. Which models: [README](../README.md#which-machines)
+- LightBurn 2.2, opened once
+- a computer in the same room as the laser, with internet for the installation
+- a USB cable, or a network cable
+
+Read [SAFETY](../SAFETY.md) first.
 
 ## Before you start
 
-1. Read [Safety](../SAFETY.md) and [check the model](OTHER_MODELS.md). The verified hardware is the 40 W CO₂ Education model, MLP / `V_low_ST407`.
-2. Install LightBurn and open it once, then save your work and quit. The workshop used LightBurn Pro 2.2.00. Close the original Laserbox application and any other driver controlling this machine.
-3. For a live setup, connect the Laserbox by USB or to a trusted, isolated network. Keep the computer in the same room as the machine.
-4. For installation from source, install Python 3.11 or newer with `venv`, then [download the source ZIP](https://github.com/TheMHD1/laserbox-lightburn/archive/refs/heads/main.zip) and extract it. The installer needs internet access to fetch Python dependencies.
+1. Switch the Laserbox on and connect it. USB is the simplest.
+2. Quit LightBurn and the original Laserbox app. Save your work first.
+3. Download this project with **Code → Download ZIP** and unpack it.
 
 ## Mac
 
-Open **Install on Mac.command** in the extracted folder. The launcher is an unsigned shell script. You can inspect it first or run `bash install.sh` in Terminal from the same folder. Allow local network access if macOS requests it. The USB connection also appears as a network interface.
-
-Follow the pairing prompts below. Keep the driver running when using LightBurn.
+1. Open the unpacked folder and double-click `Install on Mac.command`.
+2. The launcher is an unsigned shell script. Review it first. You can also run `bash install.sh` in the project folder.
+3. If macOS asks whether to allow devices on the local network, choose **Allow**. The Laserbox is one, also on USB.
+4. Answer the questions in the window.
 
 ## Windows
 
-Choose the [x64 installer or portable ZIP](WINDOWS.md). Both bundle the driver, profiles, dashboard, simulator and Python runtime.
+**Use the [Windows installer](WINDOWS.md).** It includes Python. To install from source instead:
 
-For a developer installation from source, open **Install on Windows.bat** from the extracted folder. Use a single installation for each machine and close the packaged application before running a source build.
+1. Open the unpacked folder and double-click `Install on Windows.bat`. Review the script before running this unsigned source package.
+2. Answer the questions in the window.
+
+On Windows a USB Laserbox needs a network driver. It may be there if the original Laserbox app was installed. If `laserbox find` sees nothing on USB, use a network cable. **Nobody has tried this on Windows with a real machine yet.** Please [tell us](../CONTRIBUTING.md) what happens.
 
 ## Linux
 
-Use a Linux-compatible LightBurn release. In the extracted project folder, run
+In Terminal, in the unpacked folder:
 
-```sh
+```
 bash install.sh
 ```
 
-The Laserbox USB device appears as a network adapter. Continue with the pairing prompts.
+The USB network should appear by itself. As far as we know, LightBurn no longer makes new versions for Linux, so you may have to use an older one or another way to run it. **Nobody has tried this with a real machine yet.**
 
-## Pairing from a source installation
+## What the installer does
 
-The installer creates a private installation for your user account. Setup reads the machine identity and camera grid, then installs the **Laserbox LIVE** profile or exports it for **Devices → Import** in LightBurn. The last prompt offers to start the driver when you sign in.
+It looks for Python 3.11 or later. If there is none, it tells you what to do. It then puts the program into a folder of your user account and starts the setup. It needs no administrator rights and changes nothing on the laser.
 
-If automatic startup is off, start the driver with `laserbox run`. In another terminal, use `laserbox status` and `laserbox doctor` to check the connection. Open the [local dashboard](http://127.0.0.1:20004/) and confirm the correct device. With the laser idle, check that opening and closing the lid produces both status events.
+The setup goes through these steps:
 
-In LightBurn choose **Laserbox LIVE → Absolute Coords**. Confirm the 490 × 290 mm bed, top-left origin and S-value maximum of 1000. Follow the [first job guide](../README.md#first-job).
+1. It finds the Laserbox and checks the model.
+2. It saves which machine is yours, and its camera grid. This only reads from the machine.
+3. It adds the device **Laserbox LIVE** to LightBurn, or writes a file and tells you how to import it.
+4. It asks if the driver should start when you log in.
+5. It prints how to start the driver and run the connection checks.
 
-### Pairing options
+Run it again at any time:
 
-With the driver closed and the machine idle, run `laserbox setup` to pair again. Options can be added to the same command.
-
-| Option | Purpose |
-|---|---|
-| `--ip 192.168.1.50` | Pair using the printer’s private address. Replace the example with the actual address. |
-| `--scan` | Look for a Laserbox on your own private LAN. |
-| `--replace` | Replace a previously paired machine. |
-| `--try-untested-model` | Request frame-only mode for an eligible variant. Read [Other models](OTHER_MODELS.md) first. |
-| `--network-page` | Enable the optional [network dashboard](USE.md#from-another-computer). |
-| `--yes` | Accept one matching machine without enabling autostart. |
-
-## Use the network instead of USB
-
-Ethernet and Wi-Fi connect the driver to the Laserbox. LightBurn always connects to the local driver. Keep the profile at `127.0.0.1:20005`.
-
-1. Read [Network access](../SAFETY.md#the-machine-has-no-password). Use a trusted, isolated network. The stock machine has no password.
-2. Connect the machine and computer to that network. If switching to Wi-Fi, disconnect the Ethernet cable while the machine is idle. Confirm the printer’s current address in the router.
-3. On Windows enter that address in **Pair Laserbox**. For a source installation use `laserbox setup --ip` followed by the address. If the machine is already paired over USB, the driver can also learn its network address while USB stays connected.
-4. With the machine idle, disconnect USB and verify that live readings still update. Reserve the address in the router if desired.
-
-## Simulator from source
-
-Run these commands from the extracted source folder. The simulator uses a temporary workspace and separate local ports. It requires no printer.
-
-**macOS and Linux**
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/laserbox demo
+```
+laserbox setup
 ```
 
-**Windows PowerShell**
+| Option | Use it when |
+|---|---|
+| `--ip 192.168.1.50` | the Laserbox is on the network and you know its address |
+| `--scan` | it is on your network and you do not know its address |
+| `--replace` | this computer worked with another Laserbox before |
+| `--try-untested-model` | your model is marked "untested". Read [Other models](OTHER_MODELS.md) first |
+| `--network-page` | you want the page for phones and other computers |
+| `--yes` | you do not want to be asked |
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\laserbox.exe demo
+## Check it
+
+```
+laserbox status
+laserbox doctor
 ```
 
-Open [the simulator dashboard](http://127.0.0.1:21004/). Choose **Toolpath → Example → Play preview**. Press Ctrl+C in the terminal to close the demo.
+Then open the dashboard at `http://127.0.0.1:20004`. Open and close the lid once. The dashboard must show both. Your first job is in the [README](../README.md#your-first-job).
 
-## Startup and shutdown
+## Start and stop the program
 
-| Command | Effect |
-|---|---|
-| `laserbox run` | Run in the current terminal. Use Ctrl+C only after the machine is idle. |
-| `laserbox autostart on` | Start the driver when you sign in. |
-| `laserbox autostart off` | Disable startup at login. |
-| `laserbox autostart status` | Check the current setting. |
+```
+laserbox run
+laserbox autostart on
+laserbox autostart off
+laserbox autostart status
+```
 
-Keep the computer awake throughout the job. A job stored on the Laserbox can outlive the computer connection.
+`laserbox run` works in the window where you type it. Close it with Ctrl-C, but not during a job. With autostart, the program starts when you log in, so after a restart of the computer someone must log in once.
+
+Do not let the computer sleep while the laser works.
 
 ## Update
 
-For the Windows desktop build, see [Windows update and removal](WINDOWS.md#stop-update-or-remove). For a source installation, wait for the machine to finish and return to rest. Download and extract the new version, then run its installer. For a Git checkout, review the incoming changes and use `laserbox update`. The driver retains the settings.
+Wait for the last job to finish. For an installation made from a ZIP, download the new version, unpack it, then run the installer again. For a Git checkout, use the following command after reviewing the incoming changes.
+
+```
+laserbox update
+```
+
+Your settings stay.
 
 ## Remove
 
-For a source installation, run `laserbox uninstall` while the machine is idle. Remove **Laserbox LIVE** from LightBurn’s Devices window if it remains. The original vendor app can then control the unmodified machine.
+```
+laserbox uninstall
+```
 
-## Switching computers or machines
+The laser needs nothing. The original app works as before. Delete the device **Laserbox LIVE** in LightBurn's **Devices** window if it is still there.
 
-Run only one driver for a given Laserbox. Disable startup and close the old driver before pairing on another computer. To keep a camera match for the same machine, copy `shop/beam.json` between the two [support folders](HOW_IT_WORKS.md#files). For viewing from another device use the [network dashboard](USE.md#from-another-computer).
+## A second computer
 
-To pair a different machine, close the driver and run `laserbox setup --replace`. Repeat [camera matching](CAMERA.md) for that unit.
+Only one computer may run the driver for one Laserbox. On the old one, run `laserbox uninstall`, or `laserbox autostart off` and stop the program. Then install on the new one.
+
+To keep the camera match, copy the file `shop/beam.json` from the old [support folder](HOW_IT_WORKS.md#files) to the same place on the new computer.
+
+For other computers that should only look, use the [network page](USE.md#from-another-computer).
+
+## Another Laserbox
+
+One computer works with one Laserbox at a time. To change:
+
+```
+laserbox setup --replace
+```
+
+Then match the camera again, see [CAMERA](CAMERA.md). The old match belongs to the old camera.
+
+## Use the network instead of USB
+
+1. Read [the machine has no password](../SAFETY.md#the-machine-has-no-password) first.
+2. Connect the Laserbox to the same network as the computer. Leave the USB cable in for ten more minutes. The driver asks the machine for its address and saves it. Without USB, use `laserbox setup --scan` or `--ip`.
+3. Unplug USB and look at the dashboard. It should stay connected.
+4. Give the Laserbox a fixed address in your router.
+
+A network cable on the laser was tested, with the computer on Wi-Fi. The laser's own Wi-Fi was not.

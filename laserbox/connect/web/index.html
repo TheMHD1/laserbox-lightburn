@@ -86,8 +86,6 @@
 <section class="lv-card" aria-labelledby="lv-events-title"><h2 id="lv-events-title">Messages</h2><ol id="lv-events"></ol><p id="lv-events-empty">No messages yet.</p></section>
 <section class="lv-card" aria-labelledby="lv-care-title">
 <h2 id="lv-care-title">Maintenance</h2><div id="lv-care"></div>
-<div id="backup-tools" hidden><div class="controls"><button id="lv-backup">Back up settings and calibration</button></div>
-<p id="lv-backup-note" role="status"></p></div>
 <details class="option"><summary>Water temperature trend</summary><p id="lv-water-text">No readings yet.</p>
 <svg id="lv-water" viewBox="0 0 640 170" role="img" aria-labelledby="lv-water-text" hidden></svg></details>
 <details class="option"><summary>Notifications on this computer</summary><p><label><input id="lv-notify" type="checkbox"> Tell me when a job is ready, finished, paused by the lid, or needs attention</label></p></details>
@@ -100,8 +98,7 @@
 <div class="controls"><label>Surface height <input type="number" min="0" max="21" step="0.1" id="thickness" value="3"> mm</label>
 <label><input type="checkbox" id="overlay" disabled> Artwork</label><button id="center" disabled>Recenter</button>
 <button id="flat-url">Copy corrected URL</button></div>
-<div class="controls"><label id="level-option" hidden><input type="checkbox" id="level"> Balance lighting</label>
-<label><input type="checkbox" id="glare"> Highlight bright areas</label><span id="highlights"></span></div>
+<div class="controls"><label><input type="checkbox" id="glare"> Highlight bright areas</label><span id="highlights"></span></div>
 <p id="plane-info"></p>
 <details id="offcuts">
 <summary>Quick check: fit a design on an outline you draw (nothing is saved)</summary>
@@ -258,19 +255,7 @@
 <div id="shop" class="view" hidden><div class="switches" id="shop-tabs" role="group" aria-label="Shop tools"></div></div>
 <div id="setup" class="view" hidden>
 <div class="intro"><h2>Connect LightBurn</h2><p id="connection-description">For real jobs choose <b>Laserbox LIVE</b> in LightBurn’s Laser window. The separate preview device only draws: its virtual controller plays local previews on a timeline.</p></div>
-<section id="recording" hidden>
-<h3>Session log</h3>
-<p>Record status, warnings, temperatures and controller events in memory for up to 15 minutes. This uses the existing readings. Keep this page open. Images, jobs and device IDs stay out of the log.</p>
-<div class="controls"><button data-record="begin">Start recording</button>
-<button data-record="mark" disabled>Add marker</button><button data-record="finish" disabled>Finish log</button>
-<button data-record="export" disabled>Download report</button><button data-record="clear" disabled>Clear log</button></div>
-<p id="record-status" role="status">No session recorded.</p>
-</section>
 <section><h3>Device and API</h3>
-<div id="device-files" class="controls" hidden>
-<a class="button" href="/device-live.lbdev" download="Laserbox-LIVE.lbdev">Download live profile</a>
-<a class="button" href="/device-preview.lbdev" download="Laserbox-preview.lbdev">Download preview profile</a>
-</div>
 <p id="grbl-description">LightBurn’s Laserbox preview device sends a local GRBL stream to <code>127.0.0.1:20003</code>. A complete program plays here on a virtual timeline.</p>
 <p>Use <b>Save GCode</b> to compare a file with a stream. Choose Open G-code under Toolpath and pick the exported file.</p>
 <p id="preview-console-hint">With the preview device, enter <code>$LB</code> or <code>$LBHELP</code> in LightBurn’s Console for the machine’s state or help. It only reads.</p>

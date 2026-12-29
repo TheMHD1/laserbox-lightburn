@@ -1,27 +1,21 @@
-# Laserbox controller and LightBurn integration
+# What we learned about the original Laserbox
 
-These notes describe the original Makeblock Laserbox Education, MLP / `V_low_ST407`. The workshop machine reported service `40.15.022.01.ht1` and motion firmware `40.15.002.03.113`.
+Notes for people who want to build on this project or keep these machines alive. They are written in our own words. No vendor files, code or listings are here, and please do not add any.
 
-For setup, start with the [driver guide](../../README.md). For the control path and network ports, see [driver architecture](../HOW_IT_WORKS.md).
+Every fact carries one of three marks:
 
-## Reference
+- **Tested**: seen on the one real machine, an MLP Education with variant `V_low_ST407`, service 40.15.022.01.ht1 and motion board 40.15.002.03.113.
+- **Simulator**: seen when the packaged controller program ran offline in a simulator. No motors, no beam, no real timing.
+- **Read**: learned by reading the software. Never tried.
 
-| Topic | Coverage |
-|---|---|
-| [LightBurn](lightburn.md) | Native GRBL controls, device profile, camera calibration and local REST integration. |
-| [Machine protocol](protocol.md) | USB networking, Ethernet, Wi-Fi, status events and job transfer. |
-| [Job format](job-format.md) | Coordinates, focus, power, scan rows, layer air assist and controller packaging. |
-| [Machine behavior](machine-behaviour.md) | Job states, button, lid, copier mode, air, cooling and sleep. |
-| [Motion](motion.md) | Speed limits, acceleration and engraving travel. |
-| [Camera](camera.md) | Bed projection, calibration grid and alignment. |
-| [Firmware](firmware.md) | Controller components, versions and firmware families. |
+"Simulator" and "Read" facts can be wrong for your machine, even if it is the same model. The installed program was never compared byte by byte with the packaged one.
 
-## Evidence labels
+- [protocol.md](protocol.md): how a computer talks to the machine
+- [job-format.md](job-format.md): what a job file looks like
+- [machine-behaviour.md](machine-behaviour.md): states, button, lid, copier mode, air, water, sleep
+- [motion.md](motion.md): speeds, accelerations, what makes a job faster
+- [camera.md](camera.md): the bed camera and its grid
+- [lightburn.md](lightburn.md): what LightBurn 2.2 expects from a GRBL laser on the network
+- [firmware.md](firmware.md): parts of the system, versions, defects, and why we do not flash
 
-- **Tested** means observed on the Education machine. [Hardware test results](../TESTED.md) list the conditions and limits.
-- **Simulator** means an observation from offline execution. It cannot establish motor movement, beam behavior or physical timing.
-- **Read** means an inference from software inspection that needs a hardware check.
-
-The firmware installed on the machine and the downloaded firmware were identified by version. Their binary contents have not been compared byte for byte. The repository distributes the independent driver and documentation. Keep vendor binaries and machine-specific files private.
-
-[Share a correction or measurement](../../CONTRIBUTING.md)
+If you test one of the "Read" facts on a real machine, please [tell us](../../CONTRIBUTING.md).

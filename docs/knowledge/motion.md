@@ -44,7 +44,7 @@ Close to the bed's edge there is no room. The driver then warns, or refuses the 
 
 What the driver does by itself: rows with X only, no needless travel between rows, one settings block for equal neighbours. Rows in one direction only gained 14 % in a sample. Most other jobs gain 0 to 3 %.
 
-`$FAST=1` adds three options: fast travel across wide white gaps, shorter overscan, and faster travel between cuts. In samples this saved between nothing and half of the time, most with slow rows and wide gaps. **Never tried on the machine.** Marks may look different. Compare on scrap first.
+`$FAST=1` adds three options: fast travel across wide white gaps, shorter overscan, and faster travel between cuts. In samples this saved between nothing and half of the time, most with slow rows and wide gaps. **Tried on the machine: a long job slipped about 1.4 mm in X after a fast 283 mm move.** Leave it off. See [Tested](../TESTED.md#fast1-shifted-a-job).
 
 The time estimate was within a second of two real jobs, 33 and 57 seconds long. **Tested.**
 

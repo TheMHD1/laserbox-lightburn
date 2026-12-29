@@ -61,12 +61,6 @@ def demo(program, env, examples):
         assert len(local("/api/shop")["scripts"]) >= 7
         assert local("/api/live/materials")["materials"]
         state_when(lambda s: s["machine"].get("online") is True and s["machine"].get("state") == "P_IDLE")
-        backup = local("/api/live/backup", body=b"", token=token)
-        assert backup["saved"] >= 2 and backup["name"].startswith("machine-")
-        assert local("/api/live/backup")["saved"] == [backup["name"]]
-        local("/api/observation", body=b'"begin"', token=token)
-        local("/api/status")
-        local("/api/observation", body=b'"mark"', token=token)
         for name, power in [("01-Motion-and-Air-ZERO-POWER.gcode", 0), ("02-POWERED-10pct-8mms.gcode", 10)]:
             # Never address a machine. Abort unless both the isolated demo
             # session and the local child process are still present.
@@ -82,12 +76,7 @@ def demo(program, env, examples):
             state_when(lambda s: not s.get("job"))
             print("Simulator accepted and cancelled", name)
             local("/api/status")
-        local("/api/observation", body=b'"finish"', token=token)
-        exported = local("/api/observation", body=b'"export"', token=token)
-        assert exported["audit"]["outcome"] == "review"
-        assert exported["log"]["summary"]["status_samples"] >= 3
-        assert b"Laserbox LIVE" in local("/device-live.lbdev")
-        print("Simulator backup, status recording and profile download verified.")
+        print("Simulator dashboard and job queue verified.")
     finally:
         try:
             out, err = process.communicate(input=b"end\n", timeout=28)

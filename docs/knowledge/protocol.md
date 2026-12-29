@@ -6,7 +6,7 @@ The meaning of **Tested**, **Simulator** and **Read** is in the [overview](READM
 
 - **USB** is a small network, not a serial port. The machine is `201.234.3.1` and gives the computer `201.234.3.2`. These addresses are the same on every machine. **Tested** on a Mac.
 - **Ethernet** takes an address from the router. **Tested.** The machine also keeps a fixed address, `169.254.2.1`, on this port. **Read.**
-- **Wi-Fi** completed a full LightBurn job on the original Education unit, as confirmed by the operator. The Wi-Fi address did not respond while wired Ethernet was connected during the earlier check. **Tested.**
+- **Wi-Fi** offers the same services. **Read.** On our machine the Wi-Fi address did not answer while the network cable was in. **Tested.**
 
 | Port | What it does |
 |---|---|
