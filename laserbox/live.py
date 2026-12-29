@@ -811,6 +811,13 @@ class Driver:
             if state in FAULTS:
                 return self._finish("fault", f"The Laserbox reports a fault ({state}).")
             if state in ENDED:
+                # The start observer may have already sent Stop while it is
+                # still waiting for the reply. Do not call this a cancellation
+                # or count old idle samples as confirmation of that Stop.
+                if self.gate.start_in_flight():
+                    readings, quiet_since = 0, None
+                    self._sleep(QUICK)
+                    continue
                 readings, quiet_since = readings + 1, quiet_since or time.monotonic()
                 quiet = time.monotonic() - quiet_since
                 if self.stopping and self.declined:

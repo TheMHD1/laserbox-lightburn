@@ -646,6 +646,41 @@ class DriverTest(Base):
         self.assertEqual(self.fake.state, "P_FINISH")
         self.assertEqual(self.starts, 1)
 
+    def test_idle_before_protective_stop_reply_is_not_a_cancellation(self):
+        self.upload()
+        self.fake.hold_start.clear()
+        self.gate.request(self.driver.job_id, "me")
+        self.assertTrue(self.fake.start_seen.wait(3))
+        self.sensors = {**GOOD, "lid": "open"}
+        # Deliver idle to the job monitor before releasing the stop reply.
+        arrived, release, observed = threading.Event(), threading.Event(), threading.Event()
+        stop, status = self.machine.stop, self.machine.status
+
+        def delayed_stop():
+            result = stop()
+            arrived.set()
+            release.wait(4)
+            return result
+
+        def read(*args, **kwargs):
+            sample = status(*args, **kwargs)
+            if arrived.is_set() and sample[0] == "P_FINISH":
+                observed.set()
+            return sample
+
+        self.machine.stop, self.machine.status = delayed_stop, read
+        self.fake.hold_start.set()
+        try:
+            self.assertTrue(observed.wait(3))
+            self.assertTrue(self.gate.start_in_flight())
+            self.assertTrue(self.driver.busy)
+        finally:
+            release.set()
+        self.until(lambda: not self.driver.busy and not self.gate.start_in_flight())
+        self.assertEqual(self.driver.outcome[0], "stopped")
+        self.assertEqual(self.fake.state, "P_FINISH")
+        self.assertEqual(self.fake.log[-1], "stop")
+
     def test_open_lid_stops_through_the_driver(self):
         self.upload()
         self.fake.hold_start.clear()

@@ -295,6 +295,11 @@ class AttendedStart:
         self._flush()
         return bool(run and run.sent)
 
+    def start_in_flight(self):
+        """True until the start response and any resulting protective stop have settled."""
+        with self.lock:
+            return self.run is not None and self.run.sent
+
     def blocks_upload(self):
         """Why a new job must not be sent yet, or None.
 

@@ -121,14 +121,24 @@ class Box:
                 link, _ = self.listener.accept()
             except OSError:
                 return
-            head = b""
-            while b"\r\n\r\n" not in head:
-                head += link.recv(4096)
-            key = re.search(rb"Sec-WebSocket-Key: (\S+)", head)[1]
-            accept = base64.b64encode(hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
-            # The first heartbeat shares a packet with the handshake answer.
-            link.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
-                         b"Connection: Upgrade\r\nSec-WebSocket-Accept: " + accept + b"\r\n\r\n" + BEAT)
+            try:
+                head = b""
+                while b"\r\n\r\n" not in head and len(head) < 16384:
+                    part = link.recv(4096)
+                    if not part:
+                        break
+                    head += part
+                key = re.search(rb"Sec-WebSocket-Key: (\S+)", head)
+                if key is None or b"\r\n\r\n" not in head:
+                    link.close()
+                    continue
+                accept = base64.b64encode(hashlib.sha1(key[1] + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
+                # The first heartbeat shares a packet with the handshake answer.
+                link.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                             b"Connection: Upgrade\r\nSec-WebSocket-Accept: " + accept + b"\r\n\r\n" + BEAT)
+            except OSError:
+                link.close()
+                continue
             self.accepted += 1
             self.clients.append(link)
             threading.Thread(target=self.listen, args=(link,), daemon=True).start()
