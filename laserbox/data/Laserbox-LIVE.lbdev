@@ -1,0 +1,100 @@
+{
+    "DeviceList": [
+        {
+            "GUID": "LXlive5Bz7",
+            "DisplayName": "Laserbox LIVE",
+            "ProfilePath": "GRBL",
+            "Name": "GRBL",
+            "Type": "TCP",
+            "Info": "127.0.0.1",
+            "Width": 490,
+            "Height": 290,
+            "MirrorX": false,
+            "MirrorY": true,
+            "HomeOnStartup": false,
+            "JogContinuous": false,
+            "EnableLaser2Offset": false,
+            "EnableProcessOffset": false,
+            "DefaultCutList": [],
+            "DefaultToolCutList": [],
+            "PositionTimerEnable": true,
+            "RestAppApiEnabled": true,
+            "RestAppApiPort": 19520,
+            "RestPendantEnabled": false,
+            "Settings": {
+                "NetworkPort": 20005,
+                "NetworkTimeout": 4000,
+                "EnableBoundsCheck": true,
+                "FrameBoundsCheck": true,
+                "EnableDTR": false,
+                "EnableGrblJCommand": true,
+                "EnableZ": false,
+                "EnableU": false,
+                "LaserFire_Enable": false,
+                "LaserFire_Power": 0,
+                "LaserFrame_Enable": false,
+                "S_Scale": 1000,
+                "StartGCode": "G21 G90 G94\n",
+                "EndGCode": "M5\n",
+                "AirAssistM7": false,
+                "EnableLaser2": false,
+                "NegativeZ": false,
+                "RelativeZOnly": false,
+                "ContinuousFrame": false,
+                "UseG0ForOverscan": false,
+                "LastExportExt": "gcode",
+                "DockState_Console": true,
+                "DockState_Camera": true,
+                "DockState_Cameras": true,
+                "ForceSValueOutput": true,
+                "Units": 0,
+                "TransferMode": 0,
+                "DisableStart": false,
+                "DockState_Macros": true,
+                "DockState_Move": true
+            },
+            "Macros": [
+                {
+                    "Label": "Material 3 mm",
+                    "Content": "$T=3\n"
+                },
+                {
+                    "Label": "Material 5 mm",
+                    "Content": "$T=5\n"
+                },
+                {
+                    "Label": "Measure thickness",
+                    "Content": "$M\n"
+                },
+                {
+                    "Label": "Show thickness",
+                    "Content": "$T\n"
+                },
+                {
+                    "Label": "Machine status",
+                    "Content": "$LB\n"
+                },
+                {
+                    "Label": "Allow moves (bed clear)",
+                    "Content": "$MOVE\n"
+                },
+                {
+                    "Label": "Allow start (15 min)",
+                    "Content": "$ARM\n"
+                },
+                {
+                    "Label": "Air: per layer",
+                    "Content": "$AIR=AUTO\n"
+                },
+                {
+                    "Label": "Air: always on",
+                    "Content": "$AIR=ON\n"
+                },
+                {
+                    "Label": "Air: always off",
+                    "Content": "$AIR=OFF\n"
+                }
+            ]
+        }
+    ]
+}

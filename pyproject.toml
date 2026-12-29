@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "laserbox-lightburn"
+dynamic = ["version"]
+description = "Local LightBurn bridge, simulator and camera tools for the original Makeblock Laserbox"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = ["Pillow>=10.1"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Repository = "https://github.com/TheMHD1/laserbox-lightburn"
+Issues = "https://github.com/TheMHD1/laserbox-lightburn/issues"
+
+[project.scripts]
+laserbox = "laserbox.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "laserbox.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["laserbox", "laserbox.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+laserbox = ["data/*.lbdev", "data/*.clb", "data/*.json"]
+"laserbox.connect" = ["web/*.html", "web/*.js", "web/*.css", "web/*.pdf", "web/*.svg"]
+"laserbox.motion_lab" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

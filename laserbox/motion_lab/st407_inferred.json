@@ -1,0 +1,13 @@
+{
+  "limits": {
+    "x_steps_mm": 88.88,
+    "y_steps_mm": 88.88,
+    "speed_mm_s": 100,
+    "acceleration_mm_s2": 600,
+    "jerk_mm_s3": 6000,
+    "tick_hz": 4200000,
+    "min_event_ticks": 32,
+    "reversal_guard_ticks": 105
+  },
+  "points_steps": [[0, 0], [4444, 1777], [0, 0]]
+}

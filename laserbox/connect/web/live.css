@@ -1,0 +1,70 @@
+/* Live and preview must never look alike: wording, stripes, colour and page tint all differ. */
+#mode{background:#e3ebe6;color:#29453f;font-size:13px;border-bottom:1px solid var(--line)}
+#mode .wrap,#live-strip .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0}
+#mode strong{letter-spacing:.8px}
+body[data-mode=live]{background:#fbefec}
+body[data-mode=live] #mode{background:#8f1d14;color:#fff;font-size:15px;border-bottom:8px solid;border-image:repeating-linear-gradient(-45deg,#ffce3a 0 14px,#231b12 14px 28px) 8}
+body[data-mode=live] .workspace{border:2px solid #8f1d14}
+nav button[data-view=live]{color:#8f1d14;font-weight:700}
+nav button[data-view=live]:before{content:"";width:8px;height:8px;border-radius:50%;background:#b3261a;margin-right:6px}
+nav button[data-view=live][aria-pressed=true]{border-color:#8f1d14;color:#8f1d14}
+#live-strip{position:sticky;top:0;z-index:2;background:#8f1d14;color:#fff;font-size:14px}
+#live-strip strong{flex:1;min-width:180px}
+.danger{background:#a3231a;border-color:#a3231a;color:#fff}
+.danger:hover{background:#7f1810;border-color:#7f1810}
+#live-strip .danger{border-color:#fff}
+.big{min-height:52px;min-width:128px;font-size:17px}
+.pill.bad{background:#f8ddd9;color:#8f1d14}
+#live{font-size:14px}
+#live p{color:var(--soft);margin-top:8px}
+#live strong{color:var(--ink)}
+#live h3{font-size:15px}
+.lv-card{padding:20px 0;border-bottom:1px solid var(--line)}
+.lv-card:last-of-type{border-bottom:0}
+.lv-card[inert]{opacity:.45}
+#lv-job h2{font-size:clamp(21px,2.6vw,30px);letter-spacing:-.7px}
+#lv-name{color:var(--soft);overflow-wrap:anywhere;text-align:right}
+#live #lv-advice{font-size:16px;color:var(--ink)}
+#lv-progress{width:100%;height:14px;margin-top:14px;accent-color:#8f1d14}
+#lv-facts{font-variant-numeric:tabular-nums}
+#live .lv-alarm{background:#8f1d14;color:#fff;border-radius:9px;padding:12px 14px;font-weight:650;margin-top:12px}
+ul.lv-alarm{list-style-position:inside}
+#lv-start{border:1px solid #d9a79f;border-radius:10px;padding:14px;margin-top:16px;background:#fff8f6}
+.lv-bed{position:relative;margin-top:12px;border-radius:11px;overflow:hidden;background:#10272a}
+#live #lv-bed-empty{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;color:#dce7e2;padding:16px}
+#lv-bed-note{min-height:21px}
+#live input[type=number],#live input[type=text],#live select{border:1px solid #cfd9d2;border-radius:7px;padding:8px;font:inherit;background:#fff;color:var(--ink);max-width:100%}
+#live input[type=number]{width:84px}
+#lv-advice-table{overflow-x:auto;margin-top:12px}
+#lv-advice-table table{width:100%;border-collapse:collapse}
+#lv-advice-table th,#lv-advice-table td{text-align:left;padding:7px 9px 7px 0;border-bottom:1px solid var(--line)}
+#lv-drop{border:2px dashed #b9c8c0;border-radius:11px;padding:16px;margin-top:12px}
+#lv-drop.over{border-color:#8f1d14;background:#fff8f6}
+#lv-drop .button{margin-top:12px}
+#lv-drop:has(input:disabled) .button{opacity:.52;cursor:default}
+#lv-sensors dl,#lv-care dl{margin-top:14px}
+#lv-jobs,#lv-events{list-style:none;padding:0;margin:0}
+#lv-jobs li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+#lv-jobs li>div:first-child{flex:1;min-width:190px}
+#lv-jobs strong{margin-right:8px;overflow-wrap:anywhere}
+#lv-jobs .controls{margin:0}
+#lv-events{max-height:260px;overflow-y:auto;margin-top:10px}
+#lv-events li{display:flex;gap:12px;padding:5px 0}
+#lv-events time{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lv-events .fault{color:#8f1d14;font-weight:650}
+#lv-events .warning{color:#875722}
+#lv-water{width:100%;height:auto;margin-top:10px;touch-action:pan-y}
+#lv-water text{font-size:13px;fill:var(--soft)}
+#lv-water .tip{fill:var(--ink);font-weight:600}
+#lv-water .axis{stroke:var(--line)}
+#lv-water .trend{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round}
+#lv-water .dot{fill:var(--green);stroke:#fff;stroke-width:2}
+#lv-photos{border:1px solid var(--line);border-radius:14px;padding:20px;width:min(900px,94vw);max-height:90vh;color:var(--ink)}
+#lv-photos-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+#lv-photos figure{margin:0}
+#lv-photos img{width:100%;border-radius:8px;background:#10272a;display:block;aspect-ratio:49/29}
+#lv-photos figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+#live summary:focus-visible,#live input:focus-visible,#live select:focus-visible,#lv-drop .button:focus-within{outline:3px solid #66b59e;outline-offset:2px}
+@media(max-width:640px){nav{overflow-x:auto}.big{flex:1}#live-strip button{flex:1}#lv-name{text-align:left}#lv-job .section-head{flex-direction:column;align-items:flex-start}#lv-jobs .controls{width:100%}}
+#shop-tabs{margin-top:16px}
+body[data-mode=live] .badge svg{display:none}

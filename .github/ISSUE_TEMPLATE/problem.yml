@@ -1,0 +1,58 @@
+name: Problem
+description: Something does not work
+labels: ["problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If the laser does something dangerous, open the lid or switch it off first.**
+
+        Please look at [Troubleshooting](https://github.com/TheMHD1/laserbox-lightburn/blob/main/docs/TROUBLESHOOTING.md) before you write.
+
+        **Do not post your serial number, PIN, the folder `private`, or the camera link.** Everybody can read this page.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Copy the exact message.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of "laserbox doctor"
+      description: Run it in Terminal or PowerShell while the problem is there, and paste everything.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: Run "laserbox doctor --report report.txt", read the file, then drag it in here. It should hold nothing private.
+  - type: input
+    id: system
+    attributes:
+      label: Computer and LightBurn
+      placeholder: Windows 11, LightBurn 2.2.00
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection to the Laserbox
+      options:
+        - USB
+        - Network cable
+        - Wi-Fi
+        - No laser, demo only
+        - I do not know
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I checked that no serial number, PIN, address or other private data is in here.
+          required: true

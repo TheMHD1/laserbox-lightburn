@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightBurnLibrary>
+    <Material name="Acrylic">
+        <Entry Thickness="2.5000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/2.5000/Cut, stock app starting point" />
+                <minPower Value="90" />
+                <maxPower Value="90" />
+                <speed Value="4" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="2.5000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/2.5000/Engrave, stock app starting point" />
+                <minPower Value="35" />
+                <maxPower Value="35" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/3.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="7" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="4" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Acrylic/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Basswood">
+        <Entry Thickness="1.8000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/1.8000/Cut, stock app starting point" />
+                <minPower Value="90" />
+                <maxPower Value="90" />
+                <speed Value="20" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="1.8000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/1.8000/Engrave, stock app starting point" />
+                <minPower Value="30" />
+                <maxPower Value="30" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="2.5000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/2.5000/Cut, stock app starting point" />
+                <minPower Value="90" />
+                <maxPower Value="90" />
+                <speed Value="20" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="2.5000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/2.5000/Engrave, stock app starting point" />
+                <minPower Value="30" />
+                <maxPower Value="30" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="20" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/3.0000/Engrave, stock app starting point" />
+                <minPower Value="40" />
+                <maxPower Value="40" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="7" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Basswood/5.0000/Engrave, stock app starting point" />
+                <minPower Value="40" />
+                <maxPower Value="40" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Black walnut">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Black walnut/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="12" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Black walnut/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Black walnut/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="12" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Black walnut/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Cardboard">
+        <Entry Thickness="2.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cardboard/2.0000/Cut, stock app starting point" />
+                <minPower Value="90" />
+                <maxPower Value="90" />
+                <speed Value="40" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="2.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cardboard/2.0000/Engrave, stock app starting point" />
+                <minPower Value="35" />
+                <maxPower Value="35" />
+                <speed Value="100" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.5000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cardboard/3.5000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="27" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.5000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cardboard/3.5000/Engrave, stock app starting point" />
+                <minPower Value="35" />
+                <maxPower Value="35" />
+                <speed Value="100" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Cherry plywood">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cherry plywood/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="14" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cherry plywood/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cherry plywood/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="11" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Cherry plywood/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="MDF">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="MDF/3.0000/Cut, stock app starting point" />
+                <minPower Value="90" />
+                <maxPower Value="90" />
+                <speed Value="20" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="MDF/3.0000/Engrave, stock app starting point" />
+                <minPower Value="30" />
+                <maxPower Value="30" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Mahogany">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Mahogany/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="15" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Mahogany/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Mahogany/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="6" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Mahogany/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Paper">
+        <Entry Thickness="-1.0000" Desc="Cut, stock app starting point" NoThickTitle="Sheet">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Paper/Sheet/Cut, stock app starting point" />
+                <minPower Value="25" />
+                <maxPower Value="25" />
+                <speed Value="100" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="-1.0000" Desc="Engrave, stock app starting point" NoThickTitle="Sheet">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Paper/Sheet/Engrave, stock app starting point" />
+                <minPower Value="25" />
+                <maxPower Value="25" />
+                <speed Value="100" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Pine plywood">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Pine plywood/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="13" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Pine plywood/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Pine plywood/5.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="13" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Pine plywood/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+    <Material name="Willow">
+        <Entry Thickness="3.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Willow/3.0000/Cut, stock app starting point" />
+                <minPower Value="95" />
+                <maxPower Value="95" />
+                <speed Value="12" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="3.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Willow/3.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Cut, stock app starting point">
+            <CutSetting type="Cut">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Willow/5.0000/Cut, stock app starting point" />
+                <minPower Value="100" />
+                <maxPower Value="100" />
+                <speed Value="5" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+            </CutSetting>
+        </Entry>
+        <Entry Thickness="5.0000" Desc="Engrave, stock app starting point">
+            <CutSetting type="Scan">
+                <index Value="0" />
+                <name Value="" />
+                <LinkPath Value="Willow/5.0000/Engrave, stock app starting point" />
+                <minPower Value="50" />
+                <maxPower Value="50" />
+                <speed Value="80" />
+                <priority Value="0" />
+                <runBlower Value="1" />
+                <numPasses Value="1" />
+                <bidir Value="1" />
+                <overscan Value="1" />
+                <overscanPercent Value="2.5" />
+                <interval Value="0.1" />
+                <angle Value="0" />
+            </CutSetting>
+        </Entry>
+    </Material>
+</LightBurnLibrary>

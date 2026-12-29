@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laserbox dashboard</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/live.css">
+<script defer src="/fiducial.js"></script>
+<script defer src="/offcuts.js"></script>
+<script defer src="/lab.js"></script>
+<script defer src="/review.js"></script>
+<script defer src="/bed.js"></script>
+<script defer src="/live.js"></script>
+<script defer src="/shop.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><img alt="" src="/icon.svg" width="38" height="38">Laserbox <span>dashboard</span></div>
+<div class="live"><span id="link" class="pill">Checking the connection</span><span id="sample">Waiting for readings</span></div>
+<button id="exit" class="quiet" title="Stop the dashboard. The driver for LightBurn keeps running.">Quit dashboard</button>
+</div></header>
+<div id="mode"><div class="wrap"><strong id="mode-name">PREVIEW</strong><span id="mode-text">Nothing in this view moves the laser.</span></div></div>
+<div id="live-strip" hidden><div class="wrap"><strong id="strip-text">Real job</strong><button id="strip-open">Open Live</button><button id="strip-stop" class="danger">Stop the laser</button></div></div>
+<main class="wrap">
+<div class="heading"><div><p class="eyebrow">ORIGINAL LASERBOX</p><h1>Laserbox workspace</h1></div>
+<div class="badge"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5 8V6a5 5 0 0 1 10 0v2h2v10H3V8zm2 0h6V6a3 3 0 0 0-6 0z" fill="currentColor"/></svg><span id="badge-text">Local preview</span></div></div>
+<div class="layout">
+<section class="workspace panel">
+<nav aria-label="Workspace views">
+<button data-view="live" aria-pressed="false">Live laser</button><button data-view="camera" aria-pressed="true">Camera</button><button data-view="job" aria-pressed="false">Toolpath</button><button data-view="motion" aria-pressed="false">Motion</button><button data-view="quality" aria-pressed="false">Quality</button><button data-view="shop" aria-pressed="false" hidden>Shop</button><button data-view="setup" aria-pressed="false">Setup</button>
+</nav>
+<div id="live" class="view" hidden>
+<section id="lv-down" class="lv-card">
+<h2>The live driver is not running</h2><p id="lv-down-text">Checking the live driver.</p>
+<p>Everything else in this workspace still works. To run real jobs, type <code>laserbox run</code> in a terminal, or <code>laserbox doctor</code> to see what is wrong. If a job is running on the machine now, stop it with the lid.</p>
+</section>
+<section id="lv-job" class="lv-card" aria-labelledby="lv-phase">
+<div class="section-head"><h2 id="lv-phase" role="status">Checking</h2><span id="lv-name"></span></div>
+<p id="lv-advice"></p>
+<progress id="lv-progress" max="100" aria-label="Job progress" hidden></progress>
+<p id="lv-facts"></p>
+<p id="lv-exhaust" role="status"></p>
+<p id="lv-cooling" role="status"></p>
+<div class="controls"><button id="lv-pause" class="big" disabled>Pause</button><button id="lv-stop" class="big danger" disabled>Stop</button></div>
+<p id="lv-unconfirmed" class="lv-alarm" role="alert" hidden></p>
+<div id="lv-start" hidden>
+<h3>Start from this computer</h3><p id="lv-start-text"></p>
+<div class="controls"><button id="lv-arm">Allow for a short time</button><button id="lv-go" class="danger" hidden>Start this job</button><button id="lv-disarm" hidden>Withdraw</button></div>
+</div>
+</section>
+<section class="lv-card" aria-labelledby="lv-bed-title">
+<div class="section-head"><h2 id="lv-bed-title">Bed</h2><label><input type="checkbox" id="lv-outline" checked> Job outline</label></div>
+<div class="lv-bed"><canvas id="lv-bed" width="1960" height="1160" role="img" aria-label="Bed photo"></canvas><p id="lv-bed-empty">Waiting for a photo.</p></div>
+<p id="lv-bed-note"></p>
+</section>
+<section class="lv-card" aria-labelledby="lv-material-title">
+<h2 id="lv-material-title">Material</h2>
+<p>Thickness now: <strong id="lv-thickness">not set</strong></p>
+<div class="controls">
+<label id="lv-preset-label">Preset <select id="lv-preset"><option value="">Choose a material</option></select></label>
+<label>Thickness <input id="lv-mm" type="number" min="0" max="20" step="0.1" inputmode="decimal"> mm</label>
+<button id="lv-set">Set thickness</button><button id="lv-measure" hidden>Measure</button>
+</div>
+<div id="lv-advice-table" hidden></div>
+</section>
+<section class="lv-card" aria-labelledby="lv-send-title">
+<h2 id="lv-send-title">Send a G-code file</h2>
+<div id="lv-drop"><p>Drop a file saved from LightBurn here, or choose it. It is checked and uploaded. <b>Nothing starts until you press the button on the Laserbox.</b></p>
+<label class="button">Choose file<input type="file" id="lv-file" accept=".nc,.gc,.gcode,.gco,.tap" hidden></label></div>
+</section>
+<section class="lv-card" id="lv-move" aria-labelledby="lv-move-title" hidden>
+<h2 id="lv-move-title">Move the head</h2><p>The laser stays off. Keep hands out of the machine. Home, the arrows and Measure work only after you allow it.</p>
+<p id="lv-head" role="status"></p>
+<div class="controls"><button id="lv-allow">Allow moving</button><button id="lv-end" hidden>Switch moving off</button></div>
+<div class="controls"><button id="lv-home">Home</button><label>Step <select id="lv-step"><option>1</option><option selected>10</option><option>50</option></select> mm</label>
+<button data-jog="-1,0" aria-label="Move left">←</button><button data-jog="1,0" aria-label="Move right">→</button><button data-jog="0,-1" aria-label="Move back">↑</button><button data-jog="0,1" aria-label="Move forward">↓</button></div>
+</section>
+<section class="lv-card" aria-labelledby="lv-machine-title">
+<div class="section-head"><h2 id="lv-machine-title">Machine now</h2><span id="lv-link" class="pill">Checking</span></div>
+<ul id="lv-faults" class="lv-alarm" hidden></ul><div id="lv-sensors"></div>
+</section>
+<section class="lv-card" aria-labelledby="lv-jobs-title"><h2 id="lv-jobs-title">Recent jobs</h2><ul id="lv-jobs"></ul><p id="lv-jobs-empty">No jobs yet.</p></section>
+<section class="lv-card" aria-labelledby="lv-events-title"><h2 id="lv-events-title">Messages</h2><ol id="lv-events"></ol><p id="lv-events-empty">No messages yet.</p></section>
+<section class="lv-card" aria-labelledby="lv-care-title">
+<h2 id="lv-care-title">Maintenance</h2><div id="lv-care"></div>
+<details class="option"><summary>Water temperature trend</summary><p id="lv-water-text">No readings yet.</p>
+<svg id="lv-water" viewBox="0 0 640 170" role="img" aria-labelledby="lv-water-text" hidden></svg></details>
+<details class="option"><summary>Notifications on this computer</summary><p><label><input id="lv-notify" type="checkbox"> Tell me when a job is ready, finished, paused by the lid, or needs attention</label></p></details>
+</section>
+<dialog id="lv-photos" aria-labelledby="lv-photos-title"><div class="section-head"><h2 id="lv-photos-title">Bed photos</h2><button id="lv-photos-close">Close</button></div><div id="lv-photos-list"></div></dialog>
+</div>
+<div id="camera" class="view">
+<div class="viewbar"><strong id="camera-state">Bed camera</strong><div><label><input type="checkbox" id="flat"> Stock view</label><label><input type="checkbox" id="mesh"> Grid</label><button id="freeze" disabled>Freeze</button></div></div>
+<div id="plane" hidden>
+<div class="controls"><label>Surface height <input type="number" min="0" max="21" step="0.1" id="thickness" value="3"> mm</label>
+<label><input type="checkbox" id="overlay" disabled> Artwork</label><button id="center" disabled>Recenter</button>
+<button id="flat-url">Copy corrected URL</button></div>
+<div class="controls"><label><input type="checkbox" id="glare"> Highlight bright areas</label><span id="highlights"></span></div>
+<p id="plane-info"></p>
+<details id="offcuts">
+<summary>Quick check: fit a design on an outline you draw (nothing is saved)</summary>
+<p>To keep offcuts, use Shop, Offcut shelf.</p>
+<p>Use a fitting absolute drawing and a fresh stock view. Mark the usable outline in order, then add any rectangular areas to avoid. The outline closes automatically.</p>
+<div class="controls">
+<button id="outline" class="primary">Freeze and outline</button>
+<button id="keepout" disabled>Add exclusion</button>
+<button id="undo-cut" disabled>Undo</button>
+<label>Margin <input type="number" id="margin" min="0" step="0.1" value="3"> mm</label>
+<button id="fit-cut" disabled>Find placement</button>
+<button id="end-cut" disabled>Clear outline</button>
+</div>
+<p id="offcut-result" role="status">Placement uses the drawing’s rectangular bounds and the chosen margin in this preview.</p>
+</details>
+</div>
+<div class="screen" id="screen">
+<canvas width="2592" height="1944" id="frame" aria-label="Live camera image and active calibration"></canvas>
+<div class="empty" id="cover">
+<svg width="172" height="110" viewBox="0 0 188 120" fill="none" aria-hidden="true">
+<g stroke-linejoin="round" stroke-width="1.8" stroke="#94b6ad">
+<path d="m7 55 55-30 119 15v42l-49 32L7 96z" fill="#1b3638"/>
+<path d="m7 55 125 17 49-32M132 72v42" fill="none"/>
+<path d="m25 53 41-22 94 12-38 23z" fill="#294748"/>
+<path d="m31 51 36-19 85 11-32 20zM21 67l103 14v22L21 88z"/>
+<path d="m153 69 19-12m-19 17 19-12m-19 17 19-12m-19 17 19-12" opacity=".6"/>
+<circle cx="113" cy="91" r="4" stroke="#c1f48b"/><path stroke="#c1f48b" d="M93 5v33m-9-6 4 5m15-5-4 5m-11 7-4 5m15-5 4 5"/></g></svg>
+<h2 id="empty-title">Checking the camera</h2><p id="empty-text">Verifying the connected machine and its calibration.</p>
+</div>
+</div>
+<div class="viewfoot"><span id="grid-pos">Click a point to inspect its position on the calibration grid.</span><button id="copy">Copy raw URL</button></div>
+<details id="alignment">
+<summary>Check camera alignment</summary>
+<p>Print the <a href="/target.pdf" target="_blank" rel="noopener">Letter check sheet</a> on an office printer at 100%. Measure the spans between centres, lay the sheet flat and close the lid.</p>
+<div class="inputs">
+<label>A–B width, mm<input id="paperW" type="number" min="170" max="190" step="0.1" placeholder="Measured"></label>
+<label>A–D height, mm<input id="paperH" type="number" min="110" max="130" step="0.1" placeholder="Measured"></label>
+<label>Tolerance, mm<input id="tolerance" type="number" min="0.01" step="0.01" value="1"></label>
+</div>
+<div class="controls"><button id="mark" class="primary">Freeze and mark</button><button id="undo" disabled>Undo</button><button id="cancel-check" disabled>End check</button></div>
+<div class="controls"><label><input id="snap-mark" type="checkbox" checked> Find mark centres</label><span id="snap-result"></span></div>
+<div class="target-info"><canvas width="176" height="176" id="lens" hidden></canvas><p id="mark-readout">Click the seven centres in order. Four define the paper plane. Three independently check the fit. Results apply only to this frozen view.</p></div>
+<button id="save-check" hidden>Save measurements</button>
+</details>
+<details class="option" id="sheet-review"><summary>Compare alignment checks</summary>
+<p>Use saved seven-mark observations of the same measured sheet. Include failed checks. Enter the actual surface height for each capture. Only the sampled regions are compared.</p>
+<div class="controls"><label class="button">Add observations<input type="file" id="sheet-files" multiple hidden accept=".json"></label><button id="reset-sheets">Clear list</button></div>
+<div id="sheet-list"></div><div class="controls"><button id="compare-sheets" disabled>Compare checks</button><button id="save-sheets" hidden>Save summary</button></div>
+<div id="sheet-results" class="analysis" role="status" hidden></div>
+</details>
+</div>
+<div id="job" class="view" hidden>
+<div class="viewbar"><strong>500 × 300 mm</strong><div><label><input type="checkbox" id="travel" checked> Travel</label><label><input type="checkbox" id="zoom-art" disabled> Fit design</label><button id="demo">Example</button><button id="clear">Clear all</button></div></div>
+<div class="plot"><canvas width="1500" height="900" id="path" aria-label="Nominal toolpath preview"></canvas><canvas width="1500" height="900" id="heat" aria-hidden="true"></canvas><canvas width="1500" height="900" id="cursor" aria-hidden="true"></canvas></div>
+<section id="player">
+<p id="stream-receipt" hidden></p>
+<div class="section-head"><strong>Virtual controller</strong><span class="pill" id="play-state">Idle</span></div>
+<progress id="play-track" value="0" max="100" aria-label="Preview progress"></progress>
+<div class="section-head"><span id="play-pos">Virtual origin</span><span id="play-time">—</span></div>
+<div class="controls">
+  <button id="play-job" class="primary" disabled>Play preview</button><button id="play-frame" disabled>Frame</button><button id="play-hull" disabled>Rubber-band frame</button>
+  <button id="play-pause" disabled>Pause preview</button><button id="play-cancel" disabled>Cancel playback</button>
+  <label>Feed <select id="play-rate"><option>50</option><option>75</option><option selected>100</option><option>125</option><option>150</option><option>200</option></select> %</label>
+</div>
+<p id="frame-stats" hidden></p>
+<details><summary>Virtual jog and timing</summary>
+<div class="controls">
+<button id="jog-left">X −5</button><button id="jog-right">X +5</button><button id="jog-up">Y −5</button><button id="jog-down">Y +5</button><button id="play-reset">Reset origin</button>
+</div>
+<p>All coordinates, moves and overrides here are simulated. Travel uses 8,000 mm/min. The clock omits acceleration and controller delays.</p>
+</details>
+</section>
+<div class="viewfoot"><span id="job-source">Load a G-code file or choose the example.</span><label class="button primary">Open G-code<input id="gcode" type="file" accept=".txt,.nc,.gc,.gcode,.gco,.tap" hidden></label></div>
+<div class="history" id="history-bar" hidden>
+<label>Recent <select id="history" aria-label="Recent previews"></select></label>
+<a class="button" id="svg" download="Laserbox-geometry.svg" hidden>Save SVG</a>
+</div>
+<div id="metrics" class="metrics" hidden></div>
+<details id="exposure-panel" hidden>
+<summary>Requested exposure map</summary>
+<p>Compare 5 mm cells by requested power fraction × time. Colours are relative to this drawing. Repeating all passes can leave the colours unchanged. No temperature or beam measurement is implied.</p>
+<div class="controls"><button id="heat-toggle">Show map</button><button id="heat-save" hidden>Save report</button></div>
+<div id="heat-result" hidden></div>
+</details>
+<div id="match" hidden></div>
+<div id="scan-review" hidden></div>
+<details class="option" id="raster-panel" hidden><summary>Scan image proof</summary>
+<p>Reconstruct a single regular scan in nominal XY. This proof shows requested levels only. Keep the source image for actual editing.</p>
+<div class="controls"><button id="raster-generate">Build proof</button><button id="save-proof" hidden>Save proof PNG</button></div>
+<canvas id="proof-canvas" width="960" height="480" aria-label="Requested scan levels" hidden></canvas><p id="proof-note" role="status"></p>
+</details>
+<div id="transfer" hidden>
+<h3>Laserbox artwork</h3><p id="dimensions"></p>
+<div class="controls"><button id="process-check">Review job settings</button><button id="process-save" hidden>Save job report</button></div>
+<div id="process-report" hidden role="status"></div>
+<details class="option" id="stock-review"><summary>Compare stock editor</summary>
+<p>Enter the values you see in Laserbox for the imported selection. Estimate the centre from the editor’s top left. This checks what you entered and leaves both projects unchanged.</p>
+<div class="inputs" id="stock-values">
+<label>Width, mm<input id="stock-width_mm" type="number" min="0" step="any" required></label>
+<label>Height, mm<input id="stock-height_mm" type="number" min="0" step="any" required></label>
+<label>Operation<select id="stock-operation" required><option value="">Select</option><option value="cut">Cut</option><option value="engrave">Engrave</option></select></label>
+<label>Centre X, mm<input id="stock-center_x_mm" type="number" step="any" required></label>
+<label>Centre Y, mm<input id="stock-center_y_mm" type="number" step="any" required></label>
+<label>Passes<input id="stock-passes" type="number" min="1" max="10" step="1" required></label>
+<label>Speed, mm/s<input id="stock-speed_mm_s" type="number" min="0" max="330" step="1" required></label>
+<label>Power, %<input id="stock-power_percent" type="number" min="0" max="100" step="1" required></label>
+</div>
+<div class="controls"><button id="stock-check">Check readings</button><button id="save-stock" hidden>Save comparison</button></div>
+<div class="analysis" id="stock-result" hidden role="status"></div></details>
+<p id="route-review"></p>
+<div class="controls"><button id="on-bed">Preview on camera</button><button id="compare-line">Compare X move</button><button id="compare-pair" hidden>Compare feed change</button></div>
+</div>
+<div id="notes" class="notes"></div>
+</div>
+<div id="motion" class="view" hidden>
+<div class="viewbar"><strong>Motion simulation</strong><div><button id="layer-rate" disabled>Use layer speed</button><button id="reset-motion">Reset inputs</button></div></div>
+<div class="switches" aria-label="Motion comparison"><button id="curve" aria-pressed="true">Smooth curve</button><button id="words" aria-pressed="false">X vs XY</button><button id="join" aria-pressed="false">Feed change</button></div>
+<p class="sim-note" id="model-note">One straight move at a time. These are hypothetical inputs. Changing them never alters the controller.</p>
+<div class="graph"><canvas id="chart" width="1440" height="610" aria-label="Velocity over time for the two selected models"></canvas></div>
+<div class="key"><span id="trace-a">Stock model</span><span id="trace-b">Jerk-limited curve</span></div>
+<div class="metrics" id="measurements"></div>
+<div id="pair-inputs" class="inputs" hidden>
+<label>First length, mm<input id="first-length" type="number" step="any" min=".001" max="500" value="5"></label>
+<label>First cap, mm/s<input id="first-rate" type="number" step="any" min=".01" max="1000" value="250"></label>
+<label>Next length, mm<input id="next-length" type="number" step="any" min=".001" max="500" value="5"></label>
+<label>Next cap, mm/s<input id="next-rate" type="number" step="any" min=".01" max="1000" value="10"></label>
+</div>
+<div class="sliders">
+<label for="length">Distance <output id="length-v"></output></label><input id="length" type="range" min="0.1" max="500" step="0.1" value="50">
+<label for="start">Entry speed <output id="start-v"></output></label><input id="start" type="range" min="1" max="20" step="1" value="4">
+<label for="speed">Top speed <output id="speed-v"></output></label><input id="speed" type="range" min="2" max="500" step="0.1" value="100">
+<label for="acceleration">Acceleration <output id="acceleration-v"></output></label><input id="acceleration" type="range" min="50" max="5000" step="50" value="600">
+<label for="jerk">Jerk limit <output id="jerk-v"></output></label><input id="jerk" type="range" min="500" max="50000" step="500" value="6000">
+</div>
+<p id="sim-result" class="sim-note"></p>
+<details id="sweep-box" class="option">
+<summary>Compare speeds for this drawing</summary>
+<p id="sweep-source">Open a straight-segment drawing under Toolpath to compare requested feeds.</p>
+<p>Simulate four feed levels using the acceleration and jerk sliders. Times assume a stop at direction changes. These are candidate motion models. They cannot predict the machine’s performance.</p>
+<div class="controls"><button id="sweep" disabled>Compare job times</button><button id="save-sweep" hidden>Save comparison</button></div>
+<div class="analysis" id="sweep-report" hidden role="status"></div></details>
+<p class="sim-note">These models omit grouped motion, belt vibration, driver limits, lost steps and the final queue transition. Timing estimates use a nominal 4.2 MHz timer.</p>
+<details id="rates"><summary>How Laserbox 1.1.9 sets up a job</summary><div id="desktop"></div><p>Desktop P fields by themselves did not set acceleration in the ST407 replay. The bitmap model adds 20 mm of row travel on each side before clipping at the left edge.</p></details>
+</div>
+<div id="quality" class="view" hidden>
+<div class="intro"><h2>Measurement lab</h2><p>Compare measurements from existing samples. All calculations stay on this computer. Nothing is applied to the machine or LightBurn.</p></div>
+<div class="switches" aria-label="Measurement method"><button id="scan-mode" aria-pressed="true">Scan offset</button><button id="shape-mode" aria-pressed="false">Kerf and scale</button></div>
+<p id="measure-how"></p><p id="measure-label"></p>
+<textarea id="measure-input" aria-labelledby="measure-label" rows="8" spellcheck="false" maxlength="65536"></textarea>
+<div class="controls"><button class="primary" id="measure-submit">Analyze measurements</button><button id="measure-example">Use sample data</button><button id="measure-clear">Clear</button></div>
+<p id="measure-origin"></p><div id="measure-report" hidden role="status"></div>
+<button id="save-measurements" hidden>Save results</button>
+</div>
+<div id="shop" class="view" hidden><div class="switches" id="shop-tabs" role="group" aria-label="Shop tools"></div></div>
+<div id="setup" class="view" hidden>
+<div class="intro"><h2>Connect LightBurn</h2><p id="connection-description">For real jobs choose <b>Laserbox LIVE</b> in LightBurn’s Laser window. The separate preview device only draws: its virtual controller plays local previews on a timeline.</p></div>
+<section><h3>Device and API</h3>
+<p id="grbl-description">LightBurn’s Laserbox preview device sends a local GRBL stream to <code>127.0.0.1:20003</code>. A complete program plays here on a virtual timeline.</p>
+<p>Use <b>Save GCode</b> to compare a file with a stream. Choose Open G-code under Toolpath and pick the exported file.</p>
+<p>With the preview device, enter <code>$LB</code> or <code>$LBHELP</code> in LightBurn’s Console for the machine’s state or help. It only reads.</p>
+<p id="receiver-info"></p><div class="controls"><button id="pair">Pair with LightBurn</button> <button id="more-lb">Read LightBurn settings</button></div>
+<div id="lb-detail" hidden></div>
+</section>
+<section><h3>Bed camera</h3><p>Under <b>Laser Tools → Manage Cameras → Add New</b>, choose Network Camera, paste the camera URL and select 1–2 fps. For lens and alignment, use the unmodified image.</p>
+<button id="copy2">Copy JPEG URL</button> <button id="mjpeg">Copy MJPEG URL</button>
+<p id="camera-counts"></p><p>For a separate corrected source, select Stock view in Camera, set surface height and copy its URL. Each height uses a different URL. The bright-area highlight stays in this browser. Keep corrected sources separate from the raw lens calibration. Never share these private links.</p>
+<p>Bright areas may be reflections or light material.</p></section>
+<section><h3>Machine details</h3><div id="versions"></div>
+<p id="details"></p><p>These counters and flags come from the controller. Laserbox 1.1.9 manages its own filter reminder. The Laserbox reports only exhaust problems, so check by hand that the hose is tight and air leaves it.</p><p id="events"></p><p>Stock view uses the 50 × 30 active grid and the Laserbox desktop height model. Its 490 × 290 mm view has a different origin and size from the 500 × 300 LightBurn profile.</p></section>
+</div>
+</section>
+<aside>
+<section class="panel info">
+<div class="section-head"><h2>Machine</h2><span id="state" class="pill">Checking</span></div>
+<div class="temperatures">
+<div><label>Water</label><strong id="water">—</strong></div>
+<div><label>Controller</label><strong id="cpu">—</strong></div></div>
+<dl><dt>Homing label</dt><dd id="head">—</dd><dt>Purifier check</dt><dd id="purifier">—</dd><dt>Exhaust</dt><dd id="exhaust">Check by hand</dd><dt>Run-on setting</dt><dd id="run-on">—</dd><dt>Status stream</dt><dd id="stream">—</dd><dt>Job progress</dt><dd id="progress">—</dd></dl>
+<p id="lid-event">No lid event observed</p>
+<p id="faults" class="error" hidden></p><p id="warning" class="notice">Checking machine settings.</p></section>
+<section class="panel info">
+<div class="section-head"><h2>LightBurn</h2><span class="pill" id="rest">Checking</span></div>
+<dl><dt>Profile</dt><dd id="profile">—</dd><dt>Project</dt><dd id="project">—</dd><dt>Preview link</dt><dd id="receiver">—</dd><dt>Camera overlay</dt><dd id="overlay-status">—</dd></dl>
+<div id="layers" hidden></div><p id="lb-hint"></p><button id="last-preview" hidden>View received preview</button>
+<div class="bar"><button id="settings">Setup</button>
+<label class="button primary" id="design-label">Import design<input type="file" accept=".svg,.dxf" id="design" hidden></label></div>
+</section>
+</aside>
+</div>
+<p id="toast" role="status" hidden></p>
+</main>
+</body>
+</html>

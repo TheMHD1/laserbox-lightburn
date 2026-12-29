@@ -1,0 +1,73 @@
+name: Another model worked / did not work
+description: You tried a machine or a computer that is not on the tested list
+labels: ["other model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This helps every owner of the same machine. "It did not work" is just as useful.
+
+        How to try it safely is in [Other models](https://github.com/TheMHD1/laserbox-lightburn/blob/main/docs/OTHER_MODELS.md).
+
+        **Do not post your serial number.** Its first three letters are enough.
+  - type: input
+    id: variant
+    attributes:
+      label: Variant
+      description: As shown by "laserbox find"
+      placeholder: V_low_GD407
+    validations:
+      required: true
+  - type: input
+    id: letters
+    attributes:
+      label: First three letters of the serial number
+      placeholder: MLP
+  - type: textarea
+    id: find
+    attributes:
+      label: Output of "laserbox find"
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Computer, LightBurn version and connection
+      placeholder: Windows 11, LightBurn 2.2.00, USB
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - It was refused
+        - Setup did not finish
+        - The frame did not run, or ran wrongly
+        - The frame was right, I stopped there
+        - It cuts or engraves, with problems
+        - It cuts and engraves well
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see?
+      description: >
+        Was the outline in the right place, the right way round and the right size? Did Stop, Pause, the lid
+        and the button work? Which material and thickness?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: Run "laserbox doctor --report report.txt", read the file, then drag it in here.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I checked that no serial number, PIN, address or other private data is in here.
+          required: true

@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "note": "Starting points from the vendor app. Not tested on this machine. Test on scrap first.",
+  "source_sha256": "f2cc7db3ea96137bd573ef1c2f40e0d018d94fefaee7b2de911e8f24af9cd6d2",
+  "presets": [
+    {
+      "id": "stock-0-cut",
+      "material": "Basswood",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 20,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 0"
+    },
+    {
+      "id": "stock-0-engrave",
+      "material": "Basswood",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 40,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 0"
+    },
+    {
+      "id": "stock-1-cut",
+      "material": "Basswood",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 7,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 1"
+    },
+    {
+      "id": "stock-1-engrave",
+      "material": "Basswood",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 40,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 1"
+    },
+    {
+      "id": "stock-62-cut",
+      "material": "Basswood",
+      "thickness_mm": 2.5,
+      "operation": "cut",
+      "power_percent": 90,
+      "speed_mm_s": 20,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 62"
+    },
+    {
+      "id": "stock-62-engrave",
+      "material": "Basswood",
+      "thickness_mm": 2.5,
+      "operation": "engrave",
+      "power_percent": 30,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 62"
+    },
+    {
+      "id": "stock-63-cut",
+      "material": "Basswood",
+      "thickness_mm": 1.8,
+      "operation": "cut",
+      "power_percent": 90,
+      "speed_mm_s": 20,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 63"
+    },
+    {
+      "id": "stock-63-engrave",
+      "material": "Basswood",
+      "thickness_mm": 1.8,
+      "operation": "engrave",
+      "power_percent": 30,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 63"
+    },
+    {
+      "id": "stock-61-cut",
+      "material": "MDF",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 90,
+      "speed_mm_s": 20,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 61"
+    },
+    {
+      "id": "stock-61-engrave",
+      "material": "MDF",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 30,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 61"
+    },
+    {
+      "id": "stock-16-cut",
+      "material": "Acrylic",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 7,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 16"
+    },
+    {
+      "id": "stock-16-engrave",
+      "material": "Acrylic",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 16"
+    },
+    {
+      "id": "stock-17-cut",
+      "material": "Acrylic",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 4,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 17"
+    },
+    {
+      "id": "stock-17-engrave",
+      "material": "Acrylic",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 17"
+    },
+    {
+      "id": "stock-60-cut",
+      "material": "Acrylic",
+      "thickness_mm": 2.5,
+      "operation": "cut",
+      "power_percent": 90,
+      "speed_mm_s": 4,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 60"
+    },
+    {
+      "id": "stock-60-engrave",
+      "material": "Acrylic",
+      "thickness_mm": 2.5,
+      "operation": "engrave",
+      "power_percent": 35,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 60"
+    },
+    {
+      "id": "stock-2-cut",
+      "material": "Black walnut",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 12,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 2"
+    },
+    {
+      "id": "stock-2-engrave",
+      "material": "Black walnut",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 2"
+    },
+    {
+      "id": "stock-3-cut",
+      "material": "Black walnut",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 12,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 3"
+    },
+    {
+      "id": "stock-3-engrave",
+      "material": "Black walnut",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 3"
+    },
+    {
+      "id": "stock-6-cut",
+      "material": "Pine plywood",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 13,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 6"
+    },
+    {
+      "id": "stock-6-engrave",
+      "material": "Pine plywood",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 6"
+    },
+    {
+      "id": "stock-7-cut",
+      "material": "Pine plywood",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 13,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 7"
+    },
+    {
+      "id": "stock-7-engrave",
+      "material": "Pine plywood",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 7"
+    },
+    {
+      "id": "stock-10-cut",
+      "material": "Cherry plywood",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 14,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 10"
+    },
+    {
+      "id": "stock-10-engrave",
+      "material": "Cherry plywood",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 10"
+    },
+    {
+      "id": "stock-11-cut",
+      "material": "Cherry plywood",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 11,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 11"
+    },
+    {
+      "id": "stock-11-engrave",
+      "material": "Cherry plywood",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 11"
+    },
+    {
+      "id": "stock-12-cut",
+      "material": "Mahogany",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 15,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 12"
+    },
+    {
+      "id": "stock-12-engrave",
+      "material": "Mahogany",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 12"
+    },
+    {
+      "id": "stock-13-cut",
+      "material": "Mahogany",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 6,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 13"
+    },
+    {
+      "id": "stock-13-engrave",
+      "material": "Mahogany",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 13"
+    },
+    {
+      "id": "stock-14-cut",
+      "material": "Willow",
+      "thickness_mm": 3,
+      "operation": "cut",
+      "power_percent": 95,
+      "speed_mm_s": 12,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 14"
+    },
+    {
+      "id": "stock-14-engrave",
+      "material": "Willow",
+      "thickness_mm": 3,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 14"
+    },
+    {
+      "id": "stock-15-cut",
+      "material": "Willow",
+      "thickness_mm": 5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 5,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 15"
+    },
+    {
+      "id": "stock-15-engrave",
+      "material": "Willow",
+      "thickness_mm": 5,
+      "operation": "engrave",
+      "power_percent": 50,
+      "speed_mm_s": 80,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 15"
+    },
+    {
+      "id": "stock-27-cut",
+      "material": "Cardboard",
+      "thickness_mm": 2,
+      "operation": "cut",
+      "power_percent": 90,
+      "speed_mm_s": 40,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 27"
+    },
+    {
+      "id": "stock-27-engrave",
+      "material": "Cardboard",
+      "thickness_mm": 2,
+      "operation": "engrave",
+      "power_percent": 35,
+      "speed_mm_s": 100,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 27"
+    },
+    {
+      "id": "stock-28-cut",
+      "material": "Cardboard",
+      "thickness_mm": 3.5,
+      "operation": "cut",
+      "power_percent": 100,
+      "speed_mm_s": 27,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 28"
+    },
+    {
+      "id": "stock-28-engrave",
+      "material": "Cardboard",
+      "thickness_mm": 3.5,
+      "operation": "engrave",
+      "power_percent": 35,
+      "speed_mm_s": 100,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 28"
+    },
+    {
+      "id": "stock-100-cut",
+      "material": "Paper",
+      "thickness_mm": 0,
+      "operation": "cut",
+      "power_percent": 25,
+      "speed_mm_s": 100,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 100"
+    },
+    {
+      "id": "stock-100-engrave",
+      "material": "Paper",
+      "thickness_mm": 0,
+      "operation": "engrave",
+      "power_percent": 25,
+      "speed_mm_s": 100,
+      "passes": 1,
+      "source": "Laserbox 1.1.9 app, src/browser/domain/material/MaterialListData.js, id 100"
+    }
+  ]
+}
